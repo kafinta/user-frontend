@@ -78,7 +78,6 @@ const orderStatuses = [
   { id: 'processing', label: 'Processing' },
   { id: 'shipped', label: 'Shipped' },
   { id: 'delivered', label: 'Delivered' },
-  { id: 'completed', label: 'Completed' },
   { id: 'cancelled', label: 'Cancelled' }
 ];
 
@@ -100,9 +99,10 @@ const filteredOrders = computed(() => {
 function getStatusColor(status: string) {
   const colors: Record<string, string> = {
     pending: 'bg-yellow-100 text-yellow-800',
+    processing: 'bg-blue-100 text-blue-800',
     shipped: 'bg-blue-100 text-blue-800',
     delivered: 'bg-green-100 text-green-800',
-    completed: 'bg-green-100 text-green-800'
+    cancelled: 'bg-red-100 text-red-800'
   };
   return colors[status] || 'bg-accent-100 text-accent-800';
 }
@@ -111,9 +111,10 @@ function getStatusColor(status: string) {
 function getStatusLabel(status: string) {
   const labels: Record<string, string> = {
     pending: 'Pending',
+    processing: 'Processing',
     shipped: 'Shipped',
     delivered: 'Delivered',
-    completed: 'Completed'
+    cancelled: 'Cancelled'
   };
   return labels[status] || status;
 }

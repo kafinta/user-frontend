@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useOrdersApi, type Order } from '~/composables/useOrdersApi'
+import { useAppToast } from '~/utils/toastify'
 
 definePageMeta({
   middleware: ['auth'],
@@ -16,14 +17,16 @@ useHead({
   ]
 })
 
+const toast = useAppToast()
 const { getSellerOrders, updateSellerOrderStatus } = useOrdersApi()
-const filters = ['pending', 'processing', 'shipped', 'delivered', 'completed', 'cancelled'] as const
-const statusOptions = ['pending', 'processing', 'shipped', 'delivered', 'completed', 'cancelled'] as const
+const filters = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'] as const
+const statusOptions = ['processing', 'shipped', 'delivered', 'cancelled'] as const
 
 const activeFilter = ref<string>('pending')
 const orders = ref<Order[]>([])
 const isLoading = ref(true)
 const error = ref('')
+const updatingOrderId = ref<string | number | null>(null)
 
 const filteredOrders = computed(() => orders.value.filter(order => order.status === activeFilter.value))
 
@@ -41,7 +44,6 @@ function formatDate(date: string | undefined): string {
 
 function statusSeverity(status: string): 'success' | 'danger' | 'warning' | 'info' | 'secondary' {
   switch (String(status).toLowerCase()) {
-    case 'completed':
     case 'delivered':
       return 'success'
     case 'cancelled':
@@ -56,12 +58,26 @@ function statusSeverity(status: string): 'success' | 'danger' | 'warning' | 'inf
   }
 }
 
-async function updateStatus(order: Order) {
+async function updateStatus(order: Order, nextStatus: string, selectEl?: HTMLSelectElement | null) {
+  if (!nextStatus || nextStatus === order.status) return
+
+  const previousStatus = order.status
   error.value = ''
+  updatingOrderId.value = order.id
   try {
-    await updateSellerOrderStatus(order.id, order.status)
+    const response = await updateSellerOrderStatus(order.id, nextStatus)
+    const serverStatus = response?.data?.order?.status || response?.data?.status || nextStatus
+    order.status = serverStatus
+    toast.success('Order status updated')
   } catch (err: any) {
-    error.value = err?.data?.message || err?.message || 'Unable to update order status.'
+    if (selectEl) {
+      selectEl.value = previousStatus
+    }
+    const message = err?.data?.message || err?.message || 'Unable to update order status.'
+    error.value = message
+    toast.error(message)
+  } finally {
+    updatingOrderId.value = null
   }
 }
 
@@ -166,10 +182,14 @@ onMounted(loadOrders)
           </label>
           <select
             :id="`status-${order.id}`"
-            v-model="order.status"
-            @change="updateStatus(order)"
-            class="min-h-10 w-full rounded-ui border border-ui-border bg-surface px-3 py-2 text-sm capitalize text-content outline-none transition-colors duration-fast hover:border-ui-border-strong focus:border-brand focus-visible:ring-2 focus-visible:ring-brand/20"
+            :value="order.status"
+            :disabled="updatingOrderId === order.id"
+            @change="updateStatus(order, ($event.target as HTMLSelectElement).value, $event.target as HTMLSelectElement)"
+            class="min-h-10 w-full rounded-ui border border-ui-border bg-surface px-3 py-2 text-sm capitalize text-content outline-none transition-colors duration-fast hover:border-ui-border-strong focus:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 disabled:cursor-not-allowed disabled:opacity-60"
           >
+            <option v-if="order.status === 'pending'" value="pending" disabled>
+              pending
+            </option>
             <option v-for="statusOption in statusOptions" :key="statusOption" :value="statusOption">
               {{ statusOption }}
             </option>
