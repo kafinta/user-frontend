@@ -75,9 +75,9 @@ standardize their visual API before replacing them.
 - [ ] Define icon sizes and default stroke width.
 - [ ] Define when an icon is decorative and when it needs an accessible label.
 - [ ] Keep brand/provider logos separate from interface icons.
-- [ ] Migrate existing icon usages incrementally.
-- [ ] Confirm there are no remaining imports from `components/Ui/Icons/`.
-- [ ] Remove the old icon directory only after the migration is verified.
+- [x] Migrate existing icon usages incrementally.
+- [x] Confirm there are no remaining imports from `components/Ui/Icons/`.
+- [x] Remove the old icon directory only after the migration is verified.
 
 ## 5. Application shell
 

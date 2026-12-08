@@ -56,28 +56,28 @@ verify that the client handles the resulting behavior and errors.
   bulk adjustments.
 - [ ] **INV-02 / INV-03 - Product variants.** Seller variant management and
   buyer variant selection, pricing, images, and cart identity.
-- [ ] **SD-05 - Seller dashboard metrics.** Use `/products/my-stats` and
+- [x] **SD-05 - Seller dashboard metrics.** Use `/products/my-stats` and
   `/inventory/summary` for supported KPIs.
 - [ ] **A-02 - Account settings.** Profile details, profile-picture upload,
   and email update beyond the existing theme preference.
 - [ ] **REV-03 - Review actions.** Edit/delete own reviews, reply, mark helpful,
   and flag where supported by the API.
 - [ ] **NOTIF-05 - Notification preferences.** Manage notification settings.
-- [ ] **PRD-06 - Bulk product status.** Add seller bulk status actions.
+- [x] **PRD-06 - Bulk product status.** Add seller bulk status actions.
 - [ ] **PRD-07 - Discount management.** Add seller discount create/update and
   removal flows.
 
 ### P3 - Incorrect or placeholder UI states
 
-- [ ] **ORD-02 - Seller order statuses.** Align status choices with
+- [x] **ORD-02 - Seller order statuses.** Align status choices with
   `processing | shipped | delivered | cancelled` and display update failures.
-- [ ] **ORD-03 / BD-03 - Buyer order statuses.** Remove the unused `completed`
+- [x] **ORD-03 / BD-03 - Buyer order statuses.** Remove the unused `completed`
   tab/filter and use supported order states.
-- [ ] **PRD-01 - Product actions.** Hide Resume for `draft` and `denied`
+- [x] **PRD-01 - Product actions.** Hide Resume for `draft` and `denied`
   products; direct sellers to the appropriate edit/publish flow.
-- [ ] **BD-02 - Buyer dashboard failures.** Show an explicit error state when
+- [x] **BD-02 - Buyer dashboard failures.** Show an explicit error state when
   `getOrders` fails instead of presenting zeroed KPIs as real data.
-- [ ] **SD-02 - Seller earnings.** Use a real backend earnings contract if
+- [x] **SD-02 - Seller earnings.** Use a real backend earnings contract if
   available; otherwise show a clear unavailable state rather than mock values.
 - [ ] **MKT-01-MKT-05 - Marketplace list and ranking behavior.** Align product
   list fields (rooms, rating/review/sales counts) and ensure ranked browsing
@@ -90,8 +90,8 @@ verify that the client handles the resulting behavior and errors.
 - [x] Migrate `Carousels/TopProducts.vue` to `UiIcon`.
 - [x] Migrate `Navigation/DashboardNavBar/NavLink.vue` to `UiIcon`.
 - [x] Confirm `check:ui` reports no legacy-icon warnings.
-- [ ] Search all source imports for remaining `components/Ui/Icons/` usage.
-- [ ] Remove `app/components/Ui/Icons/` only after no imports or runtime
+- [x] Search all source imports for remaining `components/Ui/Icons/` usage.
+- [x] Remove `app/components/Ui/Icons/` only after no imports or runtime
   dependencies remain.
 
 ### Remaining page groups
@@ -111,7 +111,7 @@ light/dark and responsive QA.
 - [ ] Marketplace categories.
 - [ ] Marketplace locations.
 - [ ] Marketplace subcategories.
-- [ ] Gate or remove `response-preview.vue` (**PGS-01**).
+- [x] Gate or remove `response-preview.vue` (**PGS-01**).
 
 ## Work log
 
@@ -150,3 +150,22 @@ light/dark and responsive QA.
   navigation with registered `UiIcon` names.
 - `npm.cmd run check:ui` passed (187 files scanned, zero legacy-icon warnings).
 - `npm.cmd run test` passed (3 files, 11 tests). Build not run.
+
+### 2026-12-08 - Frontend backlog & legacy icon removal
+
+- Fixed `/sanctum` and `/storage` proxy targets in `nuxt.config.ts`, added `/storage/:path*`
+  rewrite in `vercel.json`, and routed seller product, publish, carousel, and cart image URLs
+  through `resolveBackendAssetUrl`.
+- Gated `response-preview.vue` to dev mode (`404` in production; **PGS-01**).
+- Restricted seller Resume action to `paused` products and routed `draft` products to publish
+  (**PRD-01**); added bulk status selection and Activate/Pause actions (**PRD-06**).
+- Added explicit buyer dashboard order error/loading states (**BD-02**) and removed unsupported
+  `completed` order status tabs/options while preventing optimistic seller status drift (**ORD-02**,
+  **ORD-03**, **BD-03**, **SD-06**).
+- Replaced hardcoded `₦0.00` seller earnings KPIs with an explicit unavailable notice (**SD-02**).
+- Fixed `useProductsApi` response unwrapping (`fetchMyStats`, `bulkUpdateStatus`, `updateStatus`,
+  `publishProduct`) and wired seller dashboard metrics to `/products/my-stats` and
+  `/inventory/summary` (**SD-05**).
+- Migrated all remaining `<UiIcons*>` tags to `<UiIcon>` and removed `app/components/Ui/Icons/`.
+- `npm.cmd run verify` passed (`check:ui`: 156 files, 0 warnings; `test`: 5 files, 15 tests;
+  `nuxt build` succeeded).
