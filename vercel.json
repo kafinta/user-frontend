@@ -7,6 +7,10 @@
     {
       "source": "/sanctum/:path*",
       "destination": "https://backend-le89.onrender.com/sanctum/:path*"
+    },
+    {
+      "source": "/storage/:path*",
+      "destination": "https://backend-le89.onrender.com/storage/:path*"
     }
   ]
 }

@@ -59,14 +59,14 @@ export default defineNuxtConfig({
           rewrite: (path: string) => path
         },
         '/sanctum': {
-          target: 'https://backend-le89.onrender.com/sanctum',
+          target: 'https://backend-le89.onrender.com',
           changeOrigin: true,
           secure: false,
           ws: true,
           rewrite: (path: string) => path
         },
         '/storage': {
-          target: 'https://backend-le89.onrender.com/storage',
+          target: 'https://backend-le89.onrender.com',
           changeOrigin: true,
           secure: false,
           rewrite: (path: string) => path

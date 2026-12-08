@@ -221,9 +221,11 @@ import UiBadge from '~/components/Ui/Badge/Index.vue'
 import UiDropdownMenu from '~/components/Ui/DropdownMenu.vue'
 import ModalsOverlay from '~/components/Modals/Overlay.vue'
 import { productStatusLabel, productStatusSeverity } from '~/utils/productStatus'
+import { resolveBackendAssetUrl } from '~/utils/assetUrl'
 
 const router = useRouter()
 const route = useRoute()
+const runtimeConfig = useRuntimeConfig()
 const toast = useAppToast()
 
 // Use the composable for products
@@ -388,14 +390,7 @@ const handlePageChange = (newPage) => {
 
 // Helper functions
 const getImageUrl = (url) => {
-  if (!url) return ''
-  if (url.startsWith('/')) {
-    if (process.client) {
-      return `${window.location.origin}${url}`
-    }
-    return url
-  }
-  return url
+  return resolveBackendAssetUrl(url, runtimeConfig.public.base_url)
 }
 
 const formatPrice = (price) => {

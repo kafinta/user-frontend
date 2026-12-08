@@ -55,6 +55,9 @@
 <script setup>
 import { ref, computed, toRefs, watch } from 'vue'
 import FormQuantityInput from '~/components/Form/QuantityInput.vue'
+import { resolveBackendAssetUrl } from '~/utils/assetUrl'
+
+const runtimeConfig = useRuntimeConfig()
 
 const props = defineProps({
   item: {
@@ -81,7 +84,7 @@ watch(() => props.item.quantity, (newQuantity) => {
 const productImage = computed(() => {
   if (props.item.product.images && props.item.product.images.length > 0) {
     const image = props.item.product.images[0]
-    return image.path || image.url
+    return resolveBackendAssetUrl(image.path || image.url, runtimeConfig.public.base_url)
   }
   return null
 })

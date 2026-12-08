@@ -89,6 +89,7 @@ import ImageUpload from '~/components/Form/ImageUpload.vue'
 import UiStepper from '~/components/Ui/Stepper.vue'
 import UiButton from '~/components/Ui/Button.vue'
 import UiIcon from '~/components/Ui/Icon.vue'
+import { resolveBackendAssetUrl } from '~/utils/assetUrl'
 
 definePageMeta({
   middleware: ['auth'],
@@ -106,6 +107,7 @@ useHead({
 
 const router = useRouter()
 const route = useRoute()
+const runtimeConfig = useRuntimeConfig()
 const { getProductBySlug, uploadImages, deleteImage } = useProductsApi()
 const toast = useAppToast()
 
@@ -312,13 +314,7 @@ function removeSlotImage(idx) {
 
 // Helper to get image URL
 function getImageUrl(path) {
-  if (path.startsWith('/')) {
-    if (process.client) {
-      return `${window.location.origin}${path}`
-    }
-    return path
-  }
-  return path
+  return resolveBackendAssetUrl(path, runtimeConfig.public.base_url)
 }
 
 // Helper to get slot preview URL (handles both new uploads and existing images)

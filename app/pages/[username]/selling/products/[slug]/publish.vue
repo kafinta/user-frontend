@@ -34,7 +34,7 @@
           <div v-if="product.images && product.images.length" class="w-full">
             <Splide :options="carouselOptions" aria-label="Product images carousel">
               <SplideSlide v-for="(img, idx) in product.images" :key="img.id || idx">
-                <img :src="img.path" :alt="`Product image ${idx + 1}`" class="aspect-[2/1] w-full rounded-ui border border-ui-border object-cover" />
+                <img :src="resolveImageUrl(img)" :alt="`Product image ${idx + 1}`" class="aspect-[2/1] w-full rounded-ui border border-ui-border object-cover" />
               </SplideSlide>
               <template #arrows="{ splide }">
                 <div class="splide__arrows">
@@ -126,13 +126,19 @@ import UiIcon from '~/components/Ui/Icon.vue'
 import UiBadge from '~/components/Ui/Badge/Index.vue'
 import UiStepper from '~/components/Ui/Stepper.vue'
 import { productStatusLabel, productStatusSeverity } from '~/utils/productStatus'
+import { resolveBackendAssetUrl } from '~/utils/assetUrl'
 import { Splide, SplideSlide } from '@splidejs/vue-splide'
 import '@splidejs/vue-splide/css'
 
 const route = useRoute()
 const router = useRouter()
+const runtimeConfig = useRuntimeConfig()
 const { getProductBySlug, publishProduct } = useProductsApi()
 const toast = useAppToast()
+
+function resolveImageUrl(img) {
+  return resolveBackendAssetUrl(img?.path || img?.url, runtimeConfig.public.base_url)
+}
 
 const productSlug = route.params.slug
 const isLoading = ref(false)

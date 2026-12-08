@@ -28,7 +28,7 @@
         @moved="onMainMoved"
       >
         <SplideSlide v-for="(img, idx) in images" :key="img.id || idx">
-          <img :src="img.path || img.url || img" :alt="`Product image ${idx + 1}`" class="aspect-[4/3] w-full rounded-ui border border-ui-border object-cover" />
+          <img :src="resolveImageUrl(img)" :alt="`Product image ${idx + 1}`" class="aspect-[4/3] w-full rounded-ui border border-ui-border object-cover" />
         </SplideSlide>
         <template #arrows="{ splide }">
           <div class="splide__arrows">
@@ -55,7 +55,7 @@
           :aria-current="idx === currentSlide ? 'true' : undefined"
           class="h-16 w-20"
         >
-          <img :src="img.path || img.url || img" :alt="`Thumbnail ${idx + 1}`" class="object-cover w-full h-full" />
+          <img :src="resolveImageUrl(img)" :alt="`Thumbnail ${idx + 1}`" class="object-cover w-full h-full" />
         </button>
       </div>
     </template>
@@ -66,14 +66,21 @@ import { ref, computed } from 'vue';
 import { Splide, SplideSlide } from '@splidejs/vue-splide';
 import '@splidejs/vue-splide/css';
 import UiSkeleton from '~/components/Ui/Skeleton/Index.vue';
+import { resolveBackendAssetUrl } from '~/utils/assetUrl';
 
 const props = defineProps({
   product: Object,
   isLoading: Boolean
 });
 
+const runtimeConfig = useRuntimeConfig();
 const mainSplide = ref(null);
 const currentSlide = ref(0);
+
+function resolveImageUrl(img) {
+  const raw = typeof img === 'string' ? img : (img?.path || img?.url || '');
+  return resolveBackendAssetUrl(raw, runtimeConfig.public.base_url);
+}
 
 const hasImages = computed(() => {
   return props.product?.images && props.product.images.length > 0;
