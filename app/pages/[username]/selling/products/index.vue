@@ -451,8 +451,8 @@ function handlePauseResume(product) {
   if (product.status === 'active') {
     productToPause.value = product
     pauseModalOpen.value = true
-  } else {
-    // Resume directly
+  } else if (product.status === 'paused') {
+    // Only paused products can be resumed via the status endpoint.
     updateProductStatus(product, 'active')
   }
 }
@@ -485,7 +485,8 @@ async function updateProductStatus(product, newStatus) {
 }
 
 function getProductActions(product) {
-  return [
+  const productSlug = product.slug || product.name.toLowerCase().replace(/\s+/g, '-')
+  const actions = [
     {
       label: 'Preview',
       icon: 'eye',
@@ -496,18 +497,39 @@ function getProductActions(product) {
       icon: 'edit',
       action: () => editProduct(product),
     },
-    {
-      label: product.status === 'active' ? 'Pause' : 'Resume',
-      icon: product.status === 'active' ? 'pause' : 'play',
+  ]
+
+  if (product.status === 'active') {
+    actions.push({
+      label: 'Pause',
+      icon: 'pause',
       action: () => handlePauseResume(product),
       disabled: pausingProductId.value === product.id,
-    },
-    {
-      label: 'Delete',
-      icon: 'delete',
-      action: () => confirmDelete(product),
-      danger: true,
-    },
-  ]
+    })
+  } else if (product.status === 'paused') {
+    actions.push({
+      label: 'Resume',
+      icon: 'play',
+      action: () => handlePauseResume(product),
+      disabled: pausingProductId.value === product.id,
+    })
+  } else if (product.status === 'draft') {
+    actions.push({
+      label: 'Continue Setup',
+      icon: 'play',
+      action: () => router.push({
+        path: `/${route.params.username}/selling/products/${productSlug}/publish`
+      }),
+    })
+  }
+
+  actions.push({
+    label: 'Delete',
+    icon: 'delete',
+    action: () => confirmDelete(product),
+    danger: true,
+  })
+
+  return actions
 }
 </script>
