@@ -16,14 +16,14 @@
           <div class="border-t border-accent-200 grid grid-cols-1 gap-4 pt-4">
             <div class="flex items-center justify-between">
               <div class="flex gap-3 items-center">
-                <UiIconsLocation class="w-5 h-5 text-secondary" />
+                <UiIcon name="map-pin" size="md" class="text-secondary" />
                 <UiTypographyP>Nationality</UiTypographyP>
               </div>
               <UiTypographyP>Nigerian</UiTypographyP>
             </div>
             <div class="flex items-center justify-between">
               <div class="flex gap-3 items-center">
-                <UiIconsProfile class="w-5 h-5 text-secondary" />
+                <UiIcon name="profile" size="md" class="text-secondary" />
                 <UiTypographyP>Member since</UiTypographyP>
               </div>
               <UiTypographyP>Mar 2023</UiTypographyP>

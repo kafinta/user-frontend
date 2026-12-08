@@ -8,7 +8,7 @@
         <!-- Success Icon (when social media completed) -->
         <div v-if="socialMediaCompleted" class="text-center">
           <div class="w-20 h-20 mx-auto bg-green-200 rounded-full flex items-center justify-center mb-6">
-            <UiIconsSuccess class="w-16 h-16 text-green-600" />
+            <UiIcon name="circle-check" size="xl" class="text-green-600" />
           </div>
         </div>
 

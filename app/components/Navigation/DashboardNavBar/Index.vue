@@ -50,7 +50,7 @@
             class="relative p-2 hover:bg-accent-100 rounded-lg transition-colors duration-200"
             aria-label="Notifications"
           >
-            <UiIconsNotifications class="w-5 h-5 text-secondary" />
+            <UiIcon name="bell" size="md" class="text-secondary" />
             <span v-if="hasNotifications" class="absolute top-1 right-1 h-2 w-2 bg-primary rounded-full"></span>
           </button>
 

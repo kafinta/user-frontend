@@ -10,7 +10,7 @@
       @click="goToPage(currentPageNum - 1)"
       aria-label="Previous page"
     >
-      <UiIconsChevron class="w-4 h-4 -rotate-90" />
+      <UiIcon name="chevron-left" size="sm" />
     </button>
 
     <!-- Page Numbers with Ellipsis -->
@@ -42,7 +42,7 @@
       @click="goToPage(currentPageNum + 1)"
       aria-label="Next page"
     >
-      <UiIconsChevron class="w-4 h-4 rotate-90" />
+      <UiIcon name="chevron-right" size="sm" />
     </button>
   </nav>
 </template>

@@ -10,7 +10,7 @@
       <template v-if="cartStore.isEmpty && !isLoading">
         <div class="text-center py-16 flex flex-col items-center justify-center">
           <div class="rounded-full p-6 flex items-center justify-center mb-6 bg-accent-50 border border-accent-200 w-24 h-24">
-            <UiIconsCart class="w-12 h-12 text-accent-400" />
+            <UiIcon name="cart" size="xl" class="text-accent-400" />
           </div>
           <UiTypographyH3 class="text-secondary mb-3">Your cart is empty</UiTypographyH3>
           <UiTypographyP class="text-accent-500 mb-6 max-w-md">

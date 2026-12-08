@@ -3,7 +3,7 @@
     <div class="mx-auto flex min-h-screen max-w-5xl items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
       <div class="w-full max-w-xl rounded-3xl border border-accent-200 bg-white p-8 text-center shadow-[0_10px_30px_rgba(15,23,42,0.04)] sm:p-12">
         <div class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/5 text-primary">
-          <UiIconsError class="h-10 w-10" />
+          <UiIcon name="circle-x" size="xl" />
         </div>
 
         <div class="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">

@@ -9,12 +9,12 @@
         <form @submit.prevent="search" v-show="searchBoxState" class="max-w-3xl mx-auto">
           <FormInputGroup>
             <FormInputGroupAddon>
-              <UiIconsSearch class="p-2 w-10 h-10" :class="gold_search_icon ? 'text-primary' : 'text-secondary'" />
+              <UiIcon name="search" size="md" :class="gold_search_icon ? 'text-primary' : 'text-secondary'" />
             </FormInputGroupAddon>
             <FormInputText placeholder="Search for products, artisans services..." id="search_input" type="text" v-model="search_text" fluid/>
             <FormInputGroupAddon clickable @click="toggleSearchBox">
               <div class="flex text-sm items-center ">
-                <UiIconsClose class="w-5 h-5 text-secondary" />
+                <UiIcon name="close" size="md" class="text-secondary" />
               </div>
             </FormInputGroupAddon>
           </FormInputGroup>

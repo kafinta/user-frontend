@@ -1,9 +1,9 @@
 <template>
   <LayoutsDashboard mode="buyer">
     <div class="mx-auto max-w-xl border-y border-accent-200 py-12 text-center">
-      <UiIconsLoading v-if="status === 'checking'" class="mx-auto mb-5 h-12 w-12 text-primary" />
-      <UiIconsSuccess v-else-if="status === 'success'" class="mx-auto mb-5 h-16 w-16 text-green-600" />
-      <UiIconsError v-else class="mx-auto mb-5 h-16 w-16 text-red-600" />
+      <UiIcon v-if="status === 'checking'" name="loader" size="xl" class="mx-auto mb-5 animate-spin text-primary" />
+      <UiIcon v-else-if="status === 'success'" name="circle-check" size="xl" class="mx-auto mb-5 text-green-600" />
+      <UiIcon v-else name="circle-x" size="xl" class="mx-auto mb-5 text-red-600" />
 
       <UiTypographyH2>{{ title }}</UiTypographyH2>
       <UiTypographyP class="mt-3 text-accent-600">{{ message }}</UiTypographyP>

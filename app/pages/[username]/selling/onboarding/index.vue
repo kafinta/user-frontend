@@ -31,7 +31,7 @@
             <div class="flex justify-between items-center mb-3">
               <UiTypographyH3>{{ step.name }}</UiTypographyH3>
               <div class="flex items-center gap-2">
-                <UiIconsSuccess v-if="step.completed" class="text-green-600 w-5 h-5" />
+                <UiIcon v-if="step.completed" name="circle-check" size="md" class="text-green-600" />
                 <span v-else class="bg-accent-400 w-5 h-5 rounded-full"></span>
               </div>
             </div>
@@ -42,7 +42,7 @@
             <!-- Estimated time -->
             <UiTypographyP class="text-xs text-accent-500 mb-4">
               <span class="inline-flex items-center gap-1">
-                <UiIconsClock class="w-3 h-3" />
+                <UiIcon name="clock" size="xs" />
                 {{ step.estimated_time }}
               </span>
             </UiTypographyP>
@@ -85,7 +85,7 @@
         >
           <div class="flex items-center justify-between mb-2">
             <UiTypographyH3 class="text-accent-700">{{ step.name }}</UiTypographyH3>
-            <UiIconsSuccess v-if="step.completed" class="text-green-600 w-5 h-5" />
+            <UiIcon v-if="step.completed" name="circle-check" size="md" class="text-green-600" />
             <span v-else class="bg-accent-400 w-5 h-5 rounded-full"></span>
           </div>
 
@@ -95,7 +95,7 @@
           <!-- Estimated time -->
           <UiTypographyP class="text-xs text-accent-500 mb-3">
             <span class="inline-flex items-center gap-1">
-              <UiIconsClock class="w-3 h-3 text-secondary" />
+              <UiIcon name="clock" size="xs" class="text-secondary" />
               {{ step.estimated_time }}
             </span>
           </UiTypographyP>

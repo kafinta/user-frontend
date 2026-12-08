@@ -31,13 +31,13 @@
             class="splide__arrow splide__arrow--prev"
             @click="splide.go('<')"
           >
-            <UiIconsArrow class="w-4 h-4 rotate-180" />
+            <UiIcon name="arrow-left" size="sm" />
           </button>
           <button
             class="splide__arrow splide__arrow--next"
             @click="splide.go('>')"
           >
-            <UiIconsArrow class="w-4 h-4" />
+            <UiIcon name="arrow-right" size="sm" />
           </button>
         </div>
       </template>

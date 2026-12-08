@@ -45,7 +45,7 @@
 
     <!-- Empty State -->
     <div v-else class="text-center py-12">
-      <UiIconsCart class="w-16 h-16 text-accent-300 mx-auto mb-4" />
+      <UiIcon name="cart" size="xl" class="text-content-muted mx-auto mb-4" />
       <UiTypographyH3 class="text-secondary mb-2">No orders yet</UiTypographyH3>
       <UiTypographyP class="text-accent-600 mb-6">You haven't placed any orders yet. Start shopping to see your orders here.</UiTypographyP>
       <NuxtLink to="/marketplace" class="inline-block px-6 py-2 bg-secondary text-white rounded-md hover:bg-primary transition-colors duration-300">
