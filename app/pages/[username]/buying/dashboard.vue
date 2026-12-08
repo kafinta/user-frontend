@@ -24,13 +24,15 @@ const { getOrders } = useOrdersApi()
 const { fetchCart } = useCartApi()
 
 const orders = ref<Order[]>([])
+const isLoadingOrders = ref(true)
+const ordersError = ref('')
 const username = computed(() => authStore.user?.username || 'user')
 
 const pendingDeliveries = computed(() =>
   orders.value.filter(o => ['pending', 'processing', 'shipped'].includes(String(o.status).toLowerCase())).length
 )
-const completedOrdersCount = computed(() =>
-  orders.value.filter(o => ['completed', 'delivered'].includes(String(o.status).toLowerCase())).length
+const deliveredOrdersCount = computed(() =>
+  orders.value.filter(o => String(o.status).toLowerCase() === 'delivered').length
 )
 const totalSpending = computed(() => {
   const sum = orders.value
@@ -41,8 +43,8 @@ const totalSpending = computed(() => {
 
 const stats = computed(() => [
   {
-    label: 'Completed Purchases',
-    value: completedOrdersCount.value,
+    label: 'Delivered Purchases',
+    value: deliveredOrdersCount.value,
     icon: 'circle-check' as const
   },
   {
@@ -62,16 +64,25 @@ const stats = computed(() => [
   }
 ])
 
+async function loadOrders() {
+  isLoadingOrders.value = true
+  ordersError.value = ''
+  try {
+    orders.value = await getOrders()
+  } catch (err: any) {
+    orders.value = []
+    ordersError.value = err?.data?.message || err?.message || 'Unable to load your order summary.'
+  } finally {
+    isLoadingOrders.value = false
+  }
+}
+
 onMounted(async () => {
-  fetchCart().catch(() => {
+  fetchCart({ suppressAuthError: true }).catch(() => {
     // The cart count degrades to 0 when the request fails; the page itself
     // still renders so order data stays visible.
   })
-  try {
-    orders.value = await getOrders()
-  } catch {
-    orders.value = []
-  }
+  await loadOrders()
 })
 </script>
 
@@ -103,7 +114,20 @@ onMounted(async () => {
     </div>
 
     <!-- KPI Grid -->
-    <section aria-label="Account summary" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div v-if="isLoadingOrders" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Loading account summary">
+      <UiSkeleton v-for="n in 4" :key="`buyer-stat-skel-${n}`" height="5.5rem" />
+    </div>
+
+    <UiResponse
+      v-else-if="ordersError"
+      status="error"
+      title="We couldn't load your order metrics"
+      :description="ordersError"
+      action-label="Try again"
+      @action="loadOrders"
+    />
+
+    <section v-else aria-label="Account summary" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <div
         v-for="stat in stats"
         :key="stat.label"
