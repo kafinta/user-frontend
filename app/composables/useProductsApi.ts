@@ -223,17 +223,18 @@ export function useProductsApi() {
   async function publishProduct(productId: any): Promise<boolean> {
     isLoading.value = true
     error.value = null
-    const { data, error: fetchError }: any = await useCustomFetch<any>(`/api/products/${productId}/publish`, {
-      method: 'POST'
-    })
-    isLoading.value = false
-    if (fetchError?.value) {
-      error.value = fetchError.value
+    try {
+      const response: any = await useCustomFetch<any>(`/api/products/${productId}/publish`, {
+        method: 'POST'
+      })
+      invalidateProductCache(undefined, productId)
+      return response?.status === 'success'
+    } catch (err: any) {
+      error.value = err?.data?.message || err?.message || 'Unable to publish product.'
       return false
+    } finally {
+      isLoading.value = false
     }
-    // Invalidate cache for this product
-    invalidateProductCache(undefined, productId)
-    return true
   }
 
   /**
@@ -245,18 +246,19 @@ export function useProductsApi() {
   async function updateStatus(productId: any, status: any, reason: any = undefined): Promise<boolean> {
     isLoading.value = true
     error.value = null
-    const { data, error: fetchError }: any = await useCustomFetch<any>(`/api/products/${productId}/status`, {
-      method: 'PATCH',
-      body: { status, reason }
-    })
-    isLoading.value = false
-    if (fetchError?.value) {
-      error.value = fetchError.value
+    try {
+      const response: any = await useCustomFetch<any>(`/api/products/${productId}/status`, {
+        method: 'PATCH',
+        body: { status, reason }
+      })
+      invalidateProductCache(undefined, productId)
+      return response?.status === 'success'
+    } catch (err: any) {
+      error.value = err?.data?.message || err?.message || 'Unable to update product status.'
       return false
+    } finally {
+      isLoading.value = false
     }
-    // Invalidate cache for this product
-    invalidateProductCache(undefined, productId)
-    return true
   }
 
   /**
@@ -267,16 +269,19 @@ export function useProductsApi() {
   async function bulkUpdateStatus(productIds: any, status: any): Promise<boolean> {
     isLoading.value = true
     error.value = null
-    const { data, error: fetchError }: any = await useCustomFetch<any>('/api/products/bulk-status', {
-      method: 'PATCH',
-      body: { product_ids: productIds, status }
-    })
-    isLoading.value = false
-    if (fetchError?.value) {
-      error.value = fetchError.value
+    try {
+      const response: any = await useCustomFetch<any>('/api/products/bulk-status', {
+        method: 'PATCH',
+        body: { product_ids: productIds, status }
+      })
+      invalidateAllProductCache()
+      return response?.status === 'success'
+    } catch (err: any) {
+      error.value = err?.data?.message || err?.message || 'Unable to bulk update product status.'
       return false
+    } finally {
+      isLoading.value = false
     }
-    return true
   }
 
   /**

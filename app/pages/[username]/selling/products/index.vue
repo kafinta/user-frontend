@@ -41,6 +41,46 @@
         @close="showFilterSidebar = false"
       />
 
+      <!-- Bulk Status Toolbar -->
+      <div
+        v-if="selectedProductIds.length > 0"
+        class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-ui border border-brand/30 bg-brand/10 px-4 py-3"
+      >
+        <p class="text-sm font-medium text-content">
+          {{ selectedProductIds.length }} {{ selectedProductIds.length === 1 ? 'product' : 'products' }} selected
+        </p>
+        <div class="flex flex-wrap items-center gap-2">
+          <UiButton
+            variant="secondary"
+            size="sm"
+            :loading="isBulkUpdating"
+            loading-text="Updating..."
+            @click="applyBulkStatus('active')"
+          >
+            <UiIcon name="play" size="xs" />
+            Activate
+          </UiButton>
+          <UiButton
+            variant="secondary"
+            size="sm"
+            :loading="isBulkUpdating"
+            loading-text="Updating..."
+            @click="applyBulkStatus('paused')"
+          >
+            <UiIcon name="pause" size="xs" />
+            Pause
+          </UiButton>
+          <UiButton
+            variant="ghost"
+            size="sm"
+            :disabled="isBulkUpdating"
+            @click="selectedProductIds = []"
+          >
+            Clear
+          </UiButton>
+        </div>
+      </div>
+
       <!-- Loading State -->
       <ul v-if="isLoading || isInitialLoad" class="grid gap-6 lg:grid-cols-2" aria-label="Loading products">
         <li v-for="n in 10" :key="n" class="w-full">
@@ -67,7 +107,20 @@
             class="flex h-full w-full flex-row items-center gap-4 rounded-ui border border-ui-border bg-surface p-3"
           >
             <!-- Product Image -->
-            <div class="flex h-28 w-1/3 flex-shrink-0 items-center justify-center overflow-hidden rounded-ui bg-surface-muted">
+            <div class="relative flex h-28 w-1/3 flex-shrink-0 items-center justify-center overflow-hidden rounded-ui bg-surface-muted">
+              <label
+                v-if="canBulkToggleStatus(product)"
+                class="absolute left-2 top-2 z-10 inline-flex cursor-pointer items-center justify-center rounded-ui-sm bg-surface/90 p-1 shadow-ui-subtle"
+                :title="`Select ${product.name}`"
+              >
+                <input
+                  type="checkbox"
+                  :checked="selectedProductIds.includes(product.id)"
+                  :aria-label="`Select ${product.name}`"
+                  class="h-4 w-4 accent-brand"
+                  @change="toggleProductSelection(product.id)"
+                >
+              </label>
               <img
                 v-if="product.images && product.images.length > 0"
                 :src="getImageUrl(product.images[0].path)"
@@ -236,6 +289,7 @@ const {
   fetchMyProducts,
   deleteProduct: composableDeleteProduct,
   updateStatus,
+  bulkUpdateStatus,
   pagination
 } = useProductsApi()
 
@@ -251,6 +305,8 @@ const showFilterSidebar = ref(false)
 const pausingProductId = ref(null)
 const pauseModalOpen = ref(false)
 const productToPause = ref(null)
+const selectedProductIds = ref([])
+const isBulkUpdating = ref(false)
 
 // Status filter options
 const statusOptions = [
@@ -322,6 +378,7 @@ const onFilterChange = async () => {
 }
 
 const loadProducts = async (page = 1) => {
+  selectedProductIds.value = []
   isInitialLoad.value = true
   // Build params, only including non-empty values
   const params = { page, sort_direction: selectedSortDirection.value }
@@ -444,6 +501,40 @@ const onSidebarFilterChange = async (newFilters) => {
     router.push({ query: { page: 1, sort_direction: selectedSortDirection.value } })
   } else {
     await onFilterChange()
+  }
+}
+
+function canBulkToggleStatus(product) {
+  return product.status === 'active' || product.status === 'paused'
+}
+
+function toggleProductSelection(productId) {
+  if (selectedProductIds.value.includes(productId)) {
+    selectedProductIds.value = selectedProductIds.value.filter(id => id !== productId)
+  } else {
+    selectedProductIds.value = [...selectedProductIds.value, productId]
+  }
+}
+
+async function applyBulkStatus(newStatus) {
+  if (!selectedProductIds.value.length || isBulkUpdating.value) return
+  isBulkUpdating.value = true
+  try {
+    const success = await bulkUpdateStatus(selectedProductIds.value, newStatus)
+    if (success) {
+      toast.success(
+        newStatus === 'paused'
+          ? 'Selected products paused.'
+          : 'Selected products activated.'
+      )
+      await loadProducts(pagination.value?.current_page || 1)
+    } else {
+      toast.error('Failed to update selected products.')
+    }
+  } catch {
+    toast.error('Failed to update selected products.')
+  } finally {
+    isBulkUpdating.value = false
   }
 }
 
