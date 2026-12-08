@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
+if (!import.meta.dev) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'Page not found'
+  })
+}
+
 useHead({
   title: 'Response Component Preview | Kafinta'
 })
