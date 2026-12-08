@@ -113,10 +113,16 @@ export function useProductsApi() {
   async function fetchMyStats(): Promise<any> {
     isLoading.value = true
     error.value = null
-    const { data, error: fetchError }: any = await useCustomFetch<any>('/api/products/my-stats')
-    if (fetchError?.value) error.value = fetchError.value
-    else stats.value = data?.value?.data || null
-    isLoading.value = false
+    try {
+      const response: any = await useCustomFetch<any>('/api/products/my-stats')
+      stats.value = response?.data || null
+      return stats.value
+    } catch (err: any) {
+      error.value = err?.data?.message || err?.message || 'Unable to load product statistics.'
+      throw err
+    } finally {
+      isLoading.value = false
+    }
   }
 
   /**

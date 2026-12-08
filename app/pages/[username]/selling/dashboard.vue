@@ -3,7 +3,9 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '~/stores/auth'
 import { useProductsApi } from '~/composables/useProductsApi'
+import { useInventoryApi, type InventorySummary } from '~/composables/useInventoryApi'
 import { useOrdersApi, type Order } from '~/composables/useOrdersApi'
+import { resolveBackendAssetUrl } from '~/utils/assetUrl'
 
 definePageMeta({
   middleware: ['auth'],
@@ -20,11 +22,14 @@ useHead({
 })
 
 const router = useRouter()
+const runtimeConfig = useRuntimeConfig()
 const authStore = useAuthStore()
-const { products, pagination, isLoading: isLoadingProducts, fetchMyProducts } = useProductsApi()
+const { products, pagination, stats: productStats, isLoading: isLoadingProducts, fetchMyProducts, fetchMyStats } = useProductsApi()
+const { fetchSummary } = useInventoryApi()
 const { getSellerOrders } = useOrdersApi()
 
 const orders = ref<Order[]>([])
+const inventorySummary = ref<InventorySummary | null>(null)
 const isLoadingOrders = ref(true)
 
 const username = computed(() => authStore.user?.username || 'user')
@@ -32,13 +37,13 @@ const username = computed(() => authStore.user?.username || 'user')
 const activeOrders = computed(() =>
   orders.value.filter(o => ['pending', 'processing', 'shipped'].includes(String(o.status).toLowerCase()))
 )
-const completedOrders = computed(() =>
-  orders.value.filter(o => ['completed', 'delivered'].includes(String(o.status).toLowerCase()))
+const deliveredOrders = computed(() =>
+  orders.value.filter(o => String(o.status).toLowerCase() === 'delivered')
 )
 const totalEarnings = computed(() => {
   // Seller orders expose the seller's share as seller_subtotal; total only
   // exists on buyer order payloads.
-  const sum = completedOrders.value.reduce(
+  const sum = deliveredOrders.value.reduce(
     (acc, o) => acc + (Number(o.seller_subtotal ?? o.total) || 0),
     0
   )
@@ -48,7 +53,7 @@ const totalEarnings = computed(() => {
 const stats = computed(() => [
   {
     label: 'Your Products',
-    value: pagination.value?.total ?? products.value.length,
+    value: productStats.value?.total_products ?? pagination.value?.total ?? products.value.length,
     icon: 'package' as const
   },
   {
@@ -57,19 +62,47 @@ const stats = computed(() => [
     icon: 'clock' as const
   },
   {
-    label: 'Completed Orders',
-    value: completedOrders.value.length,
+    label: 'Delivered Orders',
+    value: deliveredOrders.value.length,
     icon: 'circle-check' as const
   },
   {
-    label: 'Total Earnings',
+    label: 'Delivered Earnings',
     value: `₦${totalEarnings.value}`,
     icon: 'wallet' as const
   }
 ])
 
+const healthBadges = computed(() => {
+  if (!productStats.value && !inventorySummary.value) return []
+  const items: Array<{ label: string; value: number | string }> = []
+  if (typeof productStats.value?.active === 'number') {
+    items.push({ label: 'Active', value: productStats.value.active })
+  }
+  if (typeof productStats.value?.draft === 'number') {
+    items.push({ label: 'Drafts', value: productStats.value.draft })
+  }
+  if (typeof productStats.value?.paused === 'number') {
+    items.push({ label: 'Paused', value: productStats.value.paused })
+  }
+  if (typeof productStats.value?.low_stock_products === 'number') {
+    items.push({ label: 'Low Stock', value: productStats.value.low_stock_products })
+  }
+  const outOfStock = inventorySummary.value?.products_out_of_stock ?? productStats.value?.zero_stock_products
+  if (typeof outOfStock === 'number') {
+    items.push({ label: 'Out of Stock', value: outOfStock })
+  }
+  return items
+})
+
 onMounted(async () => {
   fetchMyProducts({ per_page: 6 }).catch(() => {})
+  fetchMyStats().catch(() => {})
+  fetchSummary()
+    .then(data => {
+      inventorySummary.value = data
+    })
+    .catch(() => {})
   try {
     orders.value = await getSellerOrders()
   } catch {
@@ -97,6 +130,28 @@ onMounted(async () => {
           <p class="mt-0.5 truncate text-2xl font-semibold text-content">{{ stat.value }}</p>
         </div>
       </div>
+    </section>
+
+    <!-- Catalogue & Stock Health -->
+    <section
+      v-if="healthBadges.length"
+      aria-label="Store health breakdown"
+      class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-ui border border-ui-border bg-surface-subtle px-5 py-3.5"
+    >
+      <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
+        <div v-for="item in healthBadges" :key="item.label" class="flex items-center gap-1.5">
+          <span class="text-content-muted">{{ item.label }}:</span>
+          <span class="font-semibold text-content">{{ item.value }}</span>
+        </div>
+      </div>
+      <UiButton
+        variant="ghost"
+        size="sm"
+        :to="{ name: 'username-selling-inventory', params: { username } }"
+      >
+        Manage Inventory
+        <UiIcon name="arrow-right" size="xs" />
+      </UiButton>
     </section>
 
     <!-- Active Orders Section -->
@@ -130,7 +185,7 @@ onMounted(async () => {
           :key="order.id"
           :order-number="order.order_number || order.id"
           :quantity="order.items?.length || 1"
-          :price="order.total"
+          :price="order.seller_subtotal ?? order.total"
           :date="order.created_at"
           :status="order.status"
           @clicked="router.push({ name: 'username-selling-orders', params: { username } })"
@@ -185,7 +240,7 @@ onMounted(async () => {
           :name="product.name"
           :price="Number(product.price)"
           :discount-price="product.previous_price ? Number(product.previous_price) : undefined"
-          :image="product.images?.[0]?.url || ''"
+          :image="resolveBackendAssetUrl(product.images?.[0]?.path || product.images?.[0]?.url, runtimeConfig.public.base_url)"
           :rating="product.average_rating"
           :review-count="product.review_count || 0"
           :sales-count="product.sales_count || 0"
