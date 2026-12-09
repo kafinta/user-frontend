@@ -24,6 +24,7 @@ export function useProductsApi() {
   const filters = ref<any>(null)
   const isLoading = ref(false)
   const error = ref<any>(null)
+  const publishError = ref<{ message: string; statusCode?: number; data?: unknown } | null>(null)
   /**
    * Pagination object (current_page, total, per_page, last_page, etc.)
    * Populated after fetchMyProducts or fetchProducts
@@ -223,6 +224,7 @@ export function useProductsApi() {
   async function publishProduct(productId: any): Promise<boolean> {
     isLoading.value = true
     error.value = null
+    publishError.value = null
     try {
       const response: any = await useCustomFetch<any>(`/api/products/${productId}/publish`, {
         method: 'POST'
@@ -230,7 +232,14 @@ export function useProductsApi() {
       invalidateProductCache(undefined, productId)
       return response?.status === 'success'
     } catch (err: any) {
-      error.value = err?.data?.message || err?.message || 'Unable to publish product.'
+      const message = err?.data?.message || err?.message || 'Unable to publish product.'
+      const statusCode = Number(err?.statusCode ?? err?.status ?? err?.data?.status_code)
+      publishError.value = {
+        message,
+        statusCode: Number.isFinite(statusCode) ? statusCode : undefined,
+        data: err?.data?.data ?? err?.data
+      }
+      error.value = message
       return false
     } finally {
       isLoading.value = false
@@ -415,6 +424,7 @@ export function useProductsApi() {
     filters,
     isLoading,
     error,
+    publishError,
     pagination,
     // Listing & Stats
     fetchMyProducts,

@@ -88,6 +88,17 @@
           {{ isProductActive ? 'Your product is currently active. You can edit it and save changes.' : 'Please review your product details before publishing. You can go back to edit any section.' }}
         </UiTypographyP>
 
+        <div v-if="publishFailure" class="w-full rounded-ui border border-status-danger/30 bg-status-danger/10 p-4 text-sm text-status-danger" role="alert">
+          <p>{{ publishFailure.message }}</p>
+          <NuxtLink
+            v-if="isRequiredAttributeFailure"
+            :to="specificationsRoute"
+            class="mt-2 inline-flex font-medium underline underline-offset-2"
+          >
+            Review required specifications
+          </NuxtLink>
+        </div>
+
         <div class="grid w-full grid-cols-2 gap-4 pt-2">
           <UiButton variant="secondary" type="button" class="w-full" @click="goBack">
             <UiIcon name="arrow-left" size="sm" />
@@ -133,7 +144,7 @@ import '@splidejs/vue-splide/css'
 const route = useRoute()
 const router = useRouter()
 const runtimeConfig = useRuntimeConfig()
-const { getProductBySlug, publishProduct } = useProductsApi()
+const { getProductBySlug, publishProduct, publishError } = useProductsApi()
 const toast = useAppToast()
 
 function resolveImageUrl(img) {
@@ -145,6 +156,13 @@ const isLoading = ref(false)
 const isInitialLoad = ref(true)
 const product = ref(null)
 const attributeSchema = ref(null)
+const publishFailure = ref(null)
+const specificationsRoute = computed(() =>
+  `/${route.params.username}/selling/products/${productSlug}/specifications`
+)
+const isRequiredAttributeFailure = computed(() =>
+  /missing required attributes/i.test(publishFailure.value?.message || '')
+)
 
 const isProductActive = computed(() => product.value?.status === 'active')
 
@@ -225,6 +243,7 @@ function handleStepClick(idx) {
 
 const handlePublish = async () => {
   isLoading.value = true
+  publishFailure.value = null
   // Use cached product data from onMounted (no need to fetch again)
   if (!product.value) {
     isLoading.value = false
@@ -237,7 +256,8 @@ const handlePublish = async () => {
   if (success) {
     router.push({ path: `/${route.params.username}/selling/products` })
   } else {
-    toast.error('Failed to publish product.')
+    publishFailure.value = publishError.value || { message: 'Failed to publish product.' }
+    toast.error(publishFailure.value.message)
   }
 }
 
