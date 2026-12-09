@@ -26,7 +26,7 @@ changes are required for `CAT-01`, `CAT-02`, `ONB-03`, `A-05`, or `ONB-05`.
 - [ ] **A-01 - 2FA login challenge.** Handle `requires_2fa`, retain the
   `challenge_token`, submit the code or recovery code to
   `POST /api/2fa/challenge`, and establish frontend auth state only after
-  challenge success. The backend contract is ready.
+  challenge success. Implemented; deployment and live verification remain.
 - [x] **A-06 - Frontend signup email validation.** Reject missing or malformed
   email before submitting. Server-side validation remains a backend item.
 - [x] **A-07 - Signup verification-email feedback.** Show whether the
@@ -35,10 +35,11 @@ changes are required for `CAT-01`, `CAT-02`, `ONB-03`, `A-05`, or `ONB-05`.
 - [ ] **CRT-01 / CRT-02 / CRT-03 - Cart availability UX.** Surface cart
   mutation `422` errors, show unavailable/out-of-stock states, constrain
   quantity controls using `max_quantity`, and prevent checkout for unavailable
-  items. Backend validation and resource fields are ready.
+  items. Implemented; deployment and live verification remain.
 - [ ] **PRD-02 - Required attributes on publish.** Surface the backend's `422`
   missing-attributes response on the publish step and link the seller back to
-  the relevant specifications. Backend validation is ready.
+  the relevant specifications. Implemented; deployment and live verification
+  remain.
 - [x] **NOTIF-03 - Email delivery contract.** Backend delivery worker and
   transport are live; signup verification-email result is surfaced under A-07.
 
@@ -131,9 +132,10 @@ and should not be treated as completed frontend work until their APIs are live:
 
 ## Recommended implementation order
 
-1. Fix notifications routes and add notification preferences.
-2. Implement 2FA challenge, cart availability UX, and required-attribute
-   publish errors.
+1. Deploy and verify notification routes and preferences for authenticated
+   buyers and sellers.
+2. Deploy and verify the implemented 2FA challenge, cart availability UX, and
+   required-attribute publish errors against the live contracts.
 3. Integrate seller earnings/payouts and product variants.
 4. Add order pagination/status filtering, KYC status/document UX, and shipping
    method selection.
@@ -257,3 +259,14 @@ light/dark and responsive QA.
   shape error rather than assuming defaults.
 - Added notification-preference controls to Account Settings and covered the
   GET/PUT contract in the focused unit tests.
+
+### 2026-12-09 - 2FA, cart availability, and publish validation
+
+- Added the login challenge step for `requires_2fa`; the session is established
+  only after `POST /api/2fa/challenge` succeeds, then guest-cart transfer and
+  existing post-login routing continue.
+- Added stock metadata to cart item handling, quantity caps, availability
+  messages, and cart/checkout guards for unavailable or over-stock items.
+- Preserved publish API error details so required-attribute `422` responses
+  show the backend message and a direct link to product specifications.
+- These items remain unchecked until deployment and live verification.
