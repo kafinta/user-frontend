@@ -157,7 +157,7 @@ export const useFiltersStore = defineStore('filters', () => {
 
     const requestPromise = (async () => {
       try {
-        const response = await useCustomFetch<{ data: Category[] }>('api/categories/')
+        const response = await useCustomFetch<{ data: Category[] }>('/api/categories')
 
         if (response.data) {
           categories.value = response.data.map(category => ({
@@ -219,7 +219,7 @@ export const useFiltersStore = defineStore('filters', () => {
 
     const requestPromise = (async () => {
       try {
-        const response = await useCustomFetch<{ data: Location[] }>('api/locations/')
+        const response = await useCustomFetch<{ data: Location[] }>('/api/locations')
 
         if (response.data) {
           locations.value = response.data.map(location => ({
@@ -266,7 +266,7 @@ export const useFiltersStore = defineStore('filters', () => {
     const requestPromise = (async () => {
       try {
         const response = await useCustomFetch<{ data: { subcategories: Subcategory[] } }>(
-          `api/subcategories/?category_id=${category_id}`
+          `/api/subcategories?category_id=${category_id}`
         )
 
         if (response.data?.subcategories) {

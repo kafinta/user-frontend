@@ -40,7 +40,7 @@ describe('useFiltersStore.fetchLocations', () => {
     await filtersStore.fetchLocations()
 
     expect(useCustomFetch).toHaveBeenCalledTimes(1)
-    expect(useCustomFetch).toHaveBeenCalledWith('api/locations/')
+    expect(useCustomFetch).toHaveBeenCalledWith('/api/locations')
     expect(filtersStore.locations).toEqual([
       { ...refreshedLocations[0], slug: 'living-room' }
     ])
@@ -59,5 +59,28 @@ describe('useFiltersStore.fetchLocations', () => {
     expect(filtersStore.locations).toEqual([
       { ...refreshedLocations[0], slug: 'living-room' }
     ])
+  })
+})
+
+describe('useFiltersStore catalogue API paths', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+    vi.mocked(useCustomFetch)
+      .mockResolvedValueOnce({ data: [] } as never)
+      .mockResolvedValueOnce({ data: { subcategories: [] } } as never)
+  })
+
+  it('requests categories and subcategories without trailing slashes', async () => {
+    const filtersStore = useFiltersStore()
+
+    await filtersStore.fetchCategories()
+    await filtersStore.fetchSubcategories(25)
+
+    expect(useCustomFetch).toHaveBeenNthCalledWith(1, '/api/categories')
+    expect(useCustomFetch).toHaveBeenNthCalledWith(
+      2,
+      '/api/subcategories?category_id=25'
+    )
   })
 })
