@@ -1,87 +1,147 @@
 # Frontend Implementation Tracker
 
-This is the working checklist for the frontend work agreed from
-`BACKEND-CONTRACT-GAPS.md` and `UI-SYSTEM-CHECKLIST.md`. Check an item only
-when its stated scope is implemented and verified. Backend-led work remains
-open until the backend behavior is complete and the frontend integration has
-been verified against it.
+This is the single working checklist for frontend implementation and
+integration. Use [BACKEND-CONTRACT-STATUS.md](BACKEND-CONTRACT-STATUS.md) as the
+source of truth for backend readiness and
+[FRONTEND-UPDATE-GUIDE.md](FRONTEND-UPDATE-GUIDE.md) for current request and
+response contracts. Backend changes are live on Render per the project owner
+(2026-12-09). Check a frontend item only after its UI behavior is implemented
+and verified against the live contract.
 
-## Feature and contract gaps
+## P0 - Production proxy
 
-### P1 - Integrity
+- [x] **Same-origin API and Sanctum proxy.** Vercel rewrites `/api/*` and
+  `/sanctum/*`; browser requests use relative URLs with credentials enabled.
+  The CSRF endpoint was verified through Vercel and its cookie was stored.
+
+Backend route hardening and private KYC storage are tracked in
+[BACKEND-CONTRACT-STATUS.md](BACKEND-CONTRACT-STATUS.md); no additional frontend
+changes are required for `CAT-01`, `CAT-02`, `ONB-03`, `A-05`, or `ONB-05`.
+
+## P1 - Integrity and contract handling
 
 - [x] **PAY-02 - Server-authoritative checkout totals.** Checkout displays the
-  subtotal, shipping, tax, and total returned by the checkout calculation API;
-  submission refreshes the calculation and cannot proceed when totals are
-  unavailable.
-- [ ] **A-01 - 2FA login (blocked on backend contract).** The login endpoint
-  returns a challenge without authenticating the user, while `/api/2fa/verify`
-  requires an authenticated user and accepts only a code. The backend must
-  provide a way to complete the unauthenticated challenge before the frontend
-  can finish this flow.
-- [x] **A-06 - Frontend signup email validation.** Reject a missing or
-  malformed email before submitting signup. Backend email validation is tracked
-  separately below.
+  calculation API's subtotal, shipping, tax, and total, and requires a fresh
+  successful calculation before submission.
+- [ ] **A-01 - 2FA login challenge.** Handle `requires_2fa`, retain the
+  `challenge_token`, submit the code or recovery code to
+  `POST /api/2fa/challenge`, and establish frontend auth state only after
+  challenge success. The backend contract is ready.
+- [x] **A-06 - Frontend signup email validation.** Reject missing or malformed
+  email before submitting. Server-side validation remains a backend item.
 - [x] **A-07 - Signup verification-email feedback.** Show whether the
-  verification email was sent, failed, or its status was not returned; carry
-  that state to the verification screen.
+  verification email was sent, failed, or its status was not returned, and
+  carry that state to the verification screen.
+- [ ] **CRT-01 / CRT-02 / CRT-03 - Cart availability UX.** Surface cart
+  mutation `422` errors, show unavailable/out-of-stock states, constrain
+  quantity controls using `max_quantity`, and prevent checkout for unavailable
+  items. Backend validation and resource fields are ready.
+- [ ] **PRD-02 - Required attributes on publish.** Surface the backend's `422`
+  missing-attributes response on the publish step and link the seller back to
+  the relevant specifications. Backend validation is ready.
+- [x] **NOTIF-03 - Email delivery contract.** Backend delivery worker and
+  transport are live; signup verification-email result is surfaced under A-07.
 
-### P1 - Backend-led integrity work
+## P2 - Backend capabilities to integrate
 
-These are not frontend-only fixes. Coordinate with backend implementation, then
-verify that the client handles the resulting behavior and errors.
+- [ ] **NOTIF-01 / NOTIF-02 - Notification API integration.** Replace the
+  stale `/api/sellers/notifications*` calls with `/api/notifications*` in
+  `useNotifications` (implemented and unit-tested); the old unread-count
+  endpoint had returned 404. Verify list, unread count, read, mark-all-read,
+  and delete for authenticated buyers and sellers after deploying this change.
+- [ ] **NOTIF-05 - Notification preferences.** Settings UI now loads the
+  dynamic notification types and saves `email_enabled` / `app_enabled` through
+  `GET/PUT /api/notifications/preferences`; authenticated live verification
+  remains after deployment.
 
-- [ ] **PAY-01 - Unpaid order reservation expiry/restock.** Backend needs
-  defined reservation semantics and expiry/reconciliation; verify checkout,
-  cancellation, and abandoned-payment behavior afterward.
-- [ ] **CRT-01 / CRT-02 - Cart status and stock validation.** Backend must reject
-  unavailable products and invalid quantities; frontend should present those
-  errors and keep cart state consistent.
-- [ ] **PRD-02 - Required attributes on publish.** Backend must enforce
-  required-attribute completeness; verify the seller flow reports actionable
-  validation errors.
-- [ ] **NOTIF-03 - Email delivery guarantees.** Backend/operations must define
-  queue delivery and failure behavior; frontend signup and recovery messaging
-  should reflect the API result.
-- [ ] **A-06 - Backend signup email validation.** Enforce email format on the
-  server as well as in the frontend.
-- [ ] **A-01 - 2FA challenge completion.** Reconcile the login challenge with
-  the authenticated `/api/2fa/verify` route so the code can be verified before
-  a user session exists (or provide another documented challenge contract).
-
-### P2 - Backend capabilities missing from the UI
-
-- [x] **INV-01 - Inventory management.** Seller inventory page with tracked
-  product adjustments, low-stock and out-of-stock product/variant views, and
-  bulk adjustments.
 - [ ] **INV-02 / INV-03 - Product variants.** Seller variant management and
-  buyer variant selection, pricing, images, and cart identity.
+  buyer variant selection, price/stock/gallery updates, and variant-aware cart
+  identity. Product payloads and variant image endpoints are ready.
+- [ ] **SD-01 / SD-02 - Seller earnings and payouts.** Replace the current
+  unavailable-state page with earnings summary/history, payout history, and
+  withdrawal flow using the live seller endpoints.
 - [x] **SD-05 - Seller dashboard metrics.** Use `/products/my-stats` and
   `/inventory/summary` for supported KPIs.
 - [ ] **A-02 - Account settings.** Profile details, profile-picture upload,
   and email update beyond the existing theme preference.
 - [ ] **REV-03 - Review actions.** Edit/delete own reviews, reply, mark helpful,
-  and flag where supported by the API.
-- [ ] **NOTIF-05 - Notification preferences.** Manage notification settings.
+  and flag using supported endpoints.
+- [x] **INV-01 - Inventory management.** Seller inventory page with tracked
+  product adjustments, low-stock and out-of-stock product/variant views, and
+  bulk adjustments.
 - [x] **PRD-06 - Bulk product status.** Add seller bulk status actions.
 - [ ] **PRD-07 - Discount management.** Add seller discount create/update and
   removal flows.
+- [ ] **PAY-03 - Shipping method selection.** Fetch shipping methods, refresh
+  server calculations when cart or shipping choice changes, and submit the
+  selected method. Keep the existing server-authoritative totals behavior.
+- [ ] **Paid-order refund requests.** Show refund eligibility and submit a
+  reason through the buyer order flow; display the resulting status. The
+  backend contract is available.
 
-### P3 - Incorrect or placeholder UI states
+## P3 - Data integration and correctness
 
 - [x] **ORD-02 - Seller order statuses.** Align status choices with
   `processing | shipped | delivered | cancelled` and display update failures.
 - [x] **ORD-03 / BD-03 - Buyer order statuses.** Remove the unused `completed`
   tab/filter and use supported order states.
+- [ ] **ORD-04 - Order pagination and server-side status filters.** Consume
+  `orders` and `pagination` from buyer and seller responses; request page and
+  status from the API rather than filtering only the current client-side page.
+  Backend support is ready.
 - [x] **PRD-01 - Product actions.** Hide Resume for `draft` and `denied`
   products; direct sellers to the appropriate edit/publish flow.
 - [x] **BD-02 - Buyer dashboard failures.** Show an explicit error state when
   `getOrders` fails instead of presenting zeroed KPIs as real data.
-- [x] **SD-02 - Seller earnings.** Use a real backend earnings contract if
-  available; otherwise show a clear unavailable state rather than mock values.
-- [ ] **MKT-01-MKT-05 - Marketplace list and ranking behavior.** Align product
-  list fields (rooms, rating/review/sales counts) and ensure ranked browsing
-  does not silently discard active filters.
+- [ ] **MKT-01 - Product room chips.** Render `product.locations` on marketplace
+  cards using the now-available list payload.
+- [ ] **MKT-02 / MKT-08 - Product rating and sales metadata.** Add rating,
+  review-count, and sales-count presentation when those fields are delivered
+  by the backend.
+- [ ] **MKT-05 - Filterable ranked browsing.** Preserve active filters when
+  selecting top/trending/featured ranking after backend ranking-filter support
+  is available.
+- [ ] **ONB-03 / ONB-04 - KYC status and private document UX.** Show none,
+  pending, approved, and rejected states with rejection reasons; use the
+  authorized document endpoint and never expose private files through
+  `/storage`.
+- [ ] **REV-05 / REV-06 / REV-07 - Review data presentation.** Render
+  verified-purchase status, loaded latest reviews, and the agreed image shape
+  after backend resource fixes are live.
+
+## Backend work still blocking final integration
+
+These are tracked in [BACKEND-CONTRACT-STATUS.md](BACKEND-CONTRACT-STATUS.md)
+and should not be treated as completed frontend work until their APIs are live:
+
+- **PAY-01:** unpaid order reservation expiry and restock.
+- **A-06:** server-side signup email-format validation (frontend validation is
+  already complete).
+- **ONB-01 / ONB-06 / ONB-13 / ONB-14:** real phone OTP, persistence of both
+  KYC documents, phone-format validation, and category-ID alignment.
+- **PRD-03 / PRD-04 / PRD-05:** creation status, positive-price, and image-cap
+  parity.
+- **NOTIF-04:** trigger low/out-of-stock notifications from stock changes.
+- **CAT-09:** optional category/location pagination.
+- **A-09:** remember-me policy for unverified signup sessions.
+- **MKT-02 / MKT-08 / MKT-05:** list rating/sales metadata and filterable
+  ranked endpoints.
+- **REV-05 / REV-06 / REV-07:** verified-purchase derivation, latest-review
+  loading, and consistent review-image shape.
+
+## Recommended implementation order
+
+1. Fix notifications routes and add notification preferences.
+2. Implement 2FA challenge, cart availability UX, and required-attribute
+   publish errors.
+3. Integrate seller earnings/payouts and product variants.
+4. Add order pagination/status filtering, KYC status/document UX, and shipping
+   method selection.
+5. Finish account settings, review actions, discounts, then marketplace
+   metadata/ranking as backend fields become available.
+
+Each item can be implemented and verified as a separate task; update its
+checkbox and the work log only after validation.
 
 ## Design-system and UI cleanup
 
@@ -130,10 +190,10 @@ light/dark and responsive QA.
 
 ### 2026-12-01 - 2FA integration blocker
 
-- Confirmed the documented frontend contract is insufficient for a working
-  2FA screen: login returns `requires_2fa` before authenticating, but the
-  verification endpoint requires an authenticated user. No speculative UI
-  integration was kept; A-01 remains open for a backend contract update.
+- At that time, the documented frontend contract was insufficient for a
+  working 2FA screen: login returned `requires_2fa` before authenticating, but
+  the verification endpoint required an authenticated user. No speculative UI
+  integration was kept; A-01 remained blocked pending a backend contract.
 
 ### 2026-12-01 - Inventory management
 
@@ -169,3 +229,31 @@ light/dark and responsive QA.
 - Migrated all remaining `<UiIcons*>` tags to `<UiIcon>` and removed `app/components/Ui/Icons/`.
 - `npm.cmd run verify` passed (`check:ui`: 156 files, 0 warnings; `test`: 5 files, 15 tests;
   `nuxt build` succeeded).
+
+### 2026-12-09 - Backend contract reconciliation
+
+- Reconciled readiness against the backend status and integration guide after
+  the project owner confirmed the backend changes are live on Render.
+- Removed the obsolete A-01 backend blocker and recorded the available
+  `challenge_token` / `/api/2fa/challenge` contract.
+- Separated backend readiness from frontend completion: cart availability,
+  required-attribute errors, variants, earnings/payouts, order pagination,
+  notifications, KYC states, and other listed UI integrations remain
+  unchecked until implemented and verified.
+- Recorded backend-only blockers and an ordered frontend implementation plan.
+
+### 2026-12-09 - Notification endpoint migration
+
+- Updated notification list, unread-count, read, mark-all-read, and delete
+  requests to use `/api/notifications/*`.
+- Added a focused endpoint test; it passed. An unauthenticated request to the
+  live unread-count route returned `401` rather than `404`, confirming the new
+  route resolves. Authenticated buyer/seller integration verification remains
+  open until the frontend change is deployed.
+- The guide lists notification-preference endpoints but omits their response
+  schema. The confirmed GET response returns the preference map in
+  `data.preferences`; each event type has `email_enabled` and `app_enabled`
+  booleans, matching the PUT payload. The UI uses returned keys and reports a
+  shape error rather than assuming defaults.
+- Added notification-preference controls to Account Settings and covered the
+  GET/PUT contract in the focused unit tests.

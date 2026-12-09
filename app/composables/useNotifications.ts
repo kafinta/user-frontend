@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { useCustomFetch } from '~/composables/useCustomFetch'
+import { useCustomFetch } from './useCustomFetch'
 
 export interface AppNotification {
   id: number
@@ -14,11 +14,20 @@ export interface AppNotification {
   [key: string]: any
 }
 
+export interface NotificationPreference {
+  email_enabled: boolean
+  app_enabled: boolean
+}
+
 // Shared across every menu instance so the badge and panel stay in sync.
 const notifications = ref<AppNotification[]>([])
+const preferences = ref<Record<string, NotificationPreference>>({})
 const unreadCount = ref(0)
 const isLoading = ref(false)
 const error = ref('')
+const isPreferencesLoading = ref(false)
+const isSavingPreferences = ref(false)
+const preferencesError = ref('')
 
 let pollTimer: ReturnType<typeof setInterval> | null = null
 let pollSubscribers = 0
@@ -49,7 +58,7 @@ export function useNotifications() {
       query.set('per_page', String(options.perPage ?? 20))
       if (options.unreadOnly) query.set('unread_only', '1')
 
-      const response = await useCustomFetch(`/api/sellers/notifications?${query.toString()}`, {
+      const response = await useCustomFetch(`/api/notifications?${query.toString()}`, {
         method: 'GET',
         suppressAuthError: true
       })
@@ -67,7 +76,7 @@ export function useNotifications() {
 
   async function fetchUnreadCount() {
     try {
-      const response = await useCustomFetch('/api/sellers/notifications/unread-count', {
+      const response = await useCustomFetch('/api/notifications/unread-count', {
         method: 'GET',
         suppressAuthError: true
       })
@@ -84,7 +93,7 @@ export function useNotifications() {
     const item = notifications.value.find(notification => notification.id === id)
     const wasUnread = item ? !isNotificationRead(item) : false
     try {
-      await useCustomFetch(`/api/sellers/notifications/${id}/read`, {
+      await useCustomFetch(`/api/notifications/${id}/read`, {
         method: 'POST',
         suppressAuthError: true
       })
@@ -97,7 +106,7 @@ export function useNotifications() {
 
   async function markAllRead() {
     try {
-      await useCustomFetch('/api/sellers/notifications/mark-all-read', {
+      await useCustomFetch('/api/notifications/mark-all-read', {
         method: 'POST',
         suppressAuthError: true
       })
@@ -114,7 +123,7 @@ export function useNotifications() {
     const item = notifications.value.find(notification => notification.id === id)
     const wasUnread = item ? !isNotificationRead(item) : false
     try {
-      await useCustomFetch(`/api/sellers/notifications/${id}`, {
+      await useCustomFetch(`/api/notifications/${id}`, {
         method: 'DELETE',
         suppressAuthError: true
       })
@@ -122,6 +131,60 @@ export function useNotifications() {
       if (wasUnread) unreadCount.value = Math.max(0, unreadCount.value - 1)
     } catch (err: any) {
       error.value = err?.data?.message || err?.message || 'Unable to delete the notification.'
+    }
+  }
+
+  async function fetchPreferences() {
+    isPreferencesLoading.value = true
+    preferencesError.value = ''
+    try {
+      const response = await useCustomFetch('/api/notifications/preferences', {
+        method: 'GET',
+        suppressAuthError: true
+      })
+      const data = response?.data?.preferences ?? response?.data
+      if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        throw new Error('The notification preferences response is invalid.')
+      }
+
+      const entries = Object.entries(data)
+      const validEntries = entries.filter((entry): entry is [string, NotificationPreference] => {
+        const value = entry[1] as Partial<NotificationPreference>
+        return typeof value?.email_enabled === 'boolean' &&
+          typeof value?.app_enabled === 'boolean'
+      })
+      if (!validEntries.length && entries.length) {
+        throw new Error('The notification preferences response is invalid.')
+      }
+      preferences.value = Object.fromEntries(validEntries)
+      return true
+    } catch (err: any) {
+      preferencesError.value = err?.data?.message || err?.message || 'Unable to load notification preferences.'
+      return false
+    } finally {
+      isPreferencesLoading.value = false
+    }
+  }
+
+  async function updatePreferences(nextPreferences: Record<string, NotificationPreference>) {
+    isSavingPreferences.value = true
+    preferencesError.value = ''
+    try {
+      const response = await useCustomFetch('/api/notifications/preferences', {
+        method: 'PUT',
+        body: { preferences: nextPreferences },
+        suppressAuthError: true
+      })
+      const data = response?.data?.preferences
+      preferences.value = data && typeof data === 'object' && !Array.isArray(data)
+        ? data
+        : nextPreferences
+      return true
+    } catch (err: any) {
+      preferencesError.value = err?.data?.message || err?.message || 'Unable to save notification preferences.'
+      return false
+    } finally {
+      isSavingPreferences.value = false
     }
   }
 
@@ -145,21 +208,29 @@ export function useNotifications() {
   function reset() {
     stopPolling(true)
     notifications.value = []
+    preferences.value = {}
     unreadCount.value = 0
     error.value = ''
+    preferencesError.value = ''
   }
 
   return {
     notifications,
+    preferences,
     unreadCount,
     hasUnread,
     isLoading,
     error,
+    isPreferencesLoading,
+    isSavingPreferences,
+    preferencesError,
     fetchNotifications,
     fetchUnreadCount,
     markRead,
     markAllRead,
     removeNotification,
+    fetchPreferences,
+    updatePreferences,
     startPolling,
     stopPolling,
     reset
