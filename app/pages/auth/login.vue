@@ -1,6 +1,9 @@
 <template>
-  <AuthFrame title="Welcome back" description="Enter your details to resume your session.">
-      <form @submit.prevent="handleSignin" class="grid gap-4">
+  <AuthFrame
+    :title="challengeToken ? 'Verify your identity' : 'Welcome back'"
+    :description="challengeToken ? 'Enter the code sent to your email or use a recovery code.' : 'Enter your details to resume your session.'"
+  >
+      <form v-if="!challengeToken" @submit.prevent="handleSignin" class="grid gap-4">
         <FormInput
           label="Email"
           type="email"
@@ -35,7 +38,31 @@
         </p>
       </form>
 
-      <AuthOAuthButtons />
+      <form v-else @submit.prevent="handleLoginChallenge" class="grid gap-4">
+        <p class="text-sm text-content-muted">
+          Enter the six-digit code sent to {{ email }}, or enter a recovery code.
+        </p>
+        <FormInput
+          label="Authentication code"
+          type="text"
+          v-model:inputValue="challengeCode"
+          autocomplete="one-time-code"
+          class="w-full"
+          :error="errors.code || undefined"
+        />
+        <FormButton :loading="buttonLoading" loading-text="Verifying...">
+          Verify and Sign In
+        </FormButton>
+        <button
+          type="button"
+          class="text-sm text-content-muted transition-colors duration-ui hover:text-brand"
+          @click="returnToSignin"
+        >
+          Back to sign in
+        </button>
+      </form>
+
+      <AuthOAuthButtons v-if="!challengeToken" />
   </AuthFrame>
 </template>
 
@@ -75,9 +102,50 @@ const errors = ref({});
 const email = ref('');
 const password = ref('');
 const remember_me = ref(true); // Default to true for now
+const challengeToken = ref('');
+const challengeCode = ref('');
 
 const auth = useAuth();
 const authApi = useAuthApi();
+
+async function completeSignin(response) {
+  let authenticatedResponse = response;
+  if (response.data?.user) {
+    authApi.handleAuthSuccess(response);
+  } else {
+    authenticatedResponse = await authApi.fetchProfile();
+    if (authenticatedResponse.status !== 'success' || !authenticatedResponse.data?.user) {
+      throw new Error('Unable to verify your sign-in session. Please try again.');
+    }
+  }
+
+  toast.success(response.message || 'Signed in successfully');
+
+  // Transfer guest cart items to authenticated user's cart
+  const { useGuestCart } = await import('~/composables/useGuestCart');
+  const { useCartApi } = await import('~/composables/useCartApi');
+  const guestCart = useGuestCart();
+  const cartApi = useCartApi();
+
+  guestCart.loadCart();
+  if (guestCart.items.value.length > 0) {
+    try {
+      await cartApi.transferGuestCart(guestCart.items.value);
+      guestCart.clearCart();
+      toast.success('Your cart items have been transferred');
+    } catch (error) {
+      console.error('Failed to transfer guest cart:', error);
+      // Don't block login if cart transfer fails
+    }
+  }
+
+  const needsVerification = response.data?.email_verification_required || !authStore.isVerified;
+  if (needsVerification) {
+    await router.push('/auth/verify-email/code');
+  } else {
+    await auth.navigateToDashboard(redirectPath.value || undefined);
+  }
+}
 
 async function handleSignin() {
   try {
@@ -110,35 +178,14 @@ async function handleSignin() {
     });
 
     if (response.status === 'success') {
-      authApi.handleAuthSuccess(response);
-      toast.success(response.message);
-
-      // Transfer guest cart items to authenticated user's cart
-      const { useGuestCart } = await import('~/composables/useGuestCart');
-      const { useCartApi } = await import('~/composables/useCartApi');
-      const guestCart = useGuestCart();
-      const cartApi = useCartApi();
-
-      guestCart.loadCart();
-      if (guestCart.items.value.length > 0) {
-        try {
-          await cartApi.transferGuestCart(guestCart.items.value);
-          guestCart.clearCart();
-          toast.success('Your cart items have been transferred');
-        } catch (error) {
-          console.error('Failed to transfer guest cart:', error);
-          // Don't block login if cart transfer fails
+      if (response.data?.requires_2fa) {
+        if (!response.data.challenge_token) {
+          throw new Error('The sign-in challenge response is missing its token.');
         }
-      }
-
-      // Check verification status
-      const needsVerification = response.data?.email_verification_required || !authStore.isVerified;
-
-      if (needsVerification) {
-        router.push('/auth/verify-email/code');
+        challengeToken.value = response.data.challenge_token;
+        challengeCode.value = '';
       } else {
-        // Pass the redirect path if it exists
-        await auth.navigateToDashboard(redirectPath.value || undefined);
+        await completeSignin(response);
       }
     } else {
       errors.value = response.errors || {};
@@ -153,5 +200,39 @@ async function handleSignin() {
   } finally {
     buttonLoading.value = false;
   }
+}
+
+async function handleLoginChallenge() {
+  const code = challengeCode.value.trim();
+  errors.value = {};
+  if (!code) {
+    errors.value.code = 'Enter your authentication or recovery code.';
+    return;
+  }
+
+  try {
+    buttonLoading.value = true;
+    const response = await authApi.completeLoginChallenge(challengeToken.value, code);
+    if (response.status !== 'success') {
+      const errorMessage = response.message || 'Unable to verify the authentication code.';
+      errors.value.code = errorMessage;
+      toast.error(errorMessage);
+      return;
+    }
+
+    await completeSignin(response);
+  } catch (err) {
+    const errorMessage = err?.data?.message || err?.message || 'Unable to verify the authentication code.';
+    errors.value = { ...err?.data?.errors, code: errorMessage };
+    toast.error(errorMessage);
+  } finally {
+    buttonLoading.value = false;
+  }
+}
+
+function returnToSignin() {
+  challengeToken.value = '';
+  challengeCode.value = '';
+  errors.value = {};
 }
 </script>

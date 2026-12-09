@@ -6,6 +6,9 @@ interface ApiResponse {
     user?: any;
     roles?: string[]; // Roles are now simple strings (slugs)
     email_verified?: boolean;
+    email_verification_required?: boolean;
+    requires_2fa?: boolean;
+    challenge_token?: string;
   };
 }
 
@@ -48,6 +51,17 @@ export function useAuthApi() {
       }
 
       return response;
+    },
+
+    completeLoginChallenge: async (challengeToken: string, code: string) => {
+      return useCustomFetch<ApiResponse>('/api/2fa/challenge', {
+        method: 'POST',
+        body: {
+          challenge_token: challengeToken,
+          code
+        },
+        suppressAuthError: true
+      })
     },
 
     logout: async () => {
