@@ -6,7 +6,7 @@
         type="button"
         :class="buttonClass"
         @click="decrement"
-        :disabled="modelValue <= 1"
+        :disabled="disabled || modelValue <= 1"
         aria-label="Decrease quantity"
       >
         <UiIcon name="minus" :size="iconSize" />
@@ -17,6 +17,8 @@
         :value="modelValue"
         @input="onInput"
         min="1"
+        :max="max ?? undefined"
+        :disabled="disabled"
         :class="inputClass"
         class="rounded-ui border border-ui-border bg-surface text-center text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         aria-label="Quantity"
@@ -25,6 +27,7 @@
         type="button"
         :class="buttonClass"
         @click="increment"
+        :disabled="disabled || (max !== null && modelValue >= max)"
         aria-label="Increase quantity"
       >
         <UiIcon name="plus" :size="iconSize" />
@@ -48,6 +51,14 @@ const props = defineProps({
     type: String,
     default: 'md',
     validator: (value) => ['sm', 'md', 'lg'].includes(value)
+  },
+  max: {
+    type: Number,
+    default: null
+  },
+  disabled: {
+    type: Boolean,
+    default: false
   }
 });
 const emit = defineEmits(['update:modelValue']);
@@ -88,11 +99,15 @@ function decrement() {
   }
 }
 function increment() {
-  emit('update:modelValue', props.modelValue + 1);
+  const nextValue = props.max === null
+    ? props.modelValue + 1
+    : Math.min(props.modelValue + 1, props.max)
+  if (nextValue > props.modelValue) emit('update:modelValue', nextValue);
 }
 function onInput(e) {
   let val = parseInt(e.target.value, 10);
   if (isNaN(val) || val < 1) val = 1;
+  if (props.max !== null) val = Math.min(val, props.max)
   emit('update:modelValue', val);
 }
 </script>

@@ -31,12 +31,20 @@
         <div class="text-brand font-semibold mt-2 text-sm sm:text-base">
           ₦{{ formatPrice(item.product.price) }}
         </div>
+        <p v-if="availabilityMessage" class="mt-2 text-xs" :class="isUnavailable ? 'text-status-danger' : 'text-content-muted'" :role="isUnavailable ? 'alert' : 'status'">
+          {{ availabilityMessage }}
+        </p>
+        <p v-if="error" class="mt-2 text-xs text-status-danger" role="alert">
+          {{ error }}
+        </p>
       </div>
 
       <!-- Quantity Input -->
       <FormQuantityInput
         v-model="quantity"
         size="sm"
+        :max="maxQuantity"
+        :disabled="isUnavailable"
         @update:modelValue="updateQuantity"
       />
     </div>
@@ -67,6 +75,10 @@ const props = defineProps({
   compact: {
     type: Boolean,
     default: false
+  },
+  error: {
+    type: String,
+    default: ''
   }
 })
 
@@ -77,8 +89,35 @@ const emit = defineEmits(['update-quantity', 'remove'])
 const quantity = ref(props.item.quantity)
 const isUpdating = ref(false)
 
-watch(() => props.item.quantity, (newQuantity) => {
-  quantity.value = newQuantity
+watch(() => [props.item.quantity, props.item.max_quantity, props.error], () => {
+  quantity.value = props.item.quantity
+})
+
+const maxQuantity = computed(() =>
+  typeof props.item.max_quantity === 'number' ? props.item.max_quantity : null
+)
+const isUnavailable = computed(() =>
+  props.item.is_available === false ||
+  props.item.stock_status === 'out_of_stock' ||
+  props.item.stock_status === 'unavailable' ||
+  maxQuantity.value === 0
+)
+const availabilityMessage = computed(() => {
+  if (props.item.is_available === false || props.item.stock_status === 'unavailable') {
+    return 'This product is unavailable. Remove it from your cart to continue.'
+  }
+  if (props.item.stock_status === 'out_of_stock' || maxQuantity.value === 0) {
+    return 'This product is out of stock. Remove it from your cart to continue.'
+  }
+  if (maxQuantity.value !== null && props.item.quantity > maxQuantity.value) {
+    return `Only ${maxQuantity.value} available. Reduce the quantity to continue.`
+  }
+  if (props.item.stock_status === 'low_stock') {
+    return maxQuantity.value !== null
+      ? `Only ${maxQuantity.value} available.`
+      : 'This product is low in stock.'
+  }
+  return ''
 })
 
 const productImage = computed(() => {
@@ -94,6 +133,9 @@ function formatPrice(price) {
 }
 
 function updateQuantity() {
+  if (maxQuantity.value !== null && quantity.value > maxQuantity.value) {
+    quantity.value = maxQuantity.value
+  }
   if (quantity.value !== props.item.quantity) {
     isUpdating.value = true
     try {

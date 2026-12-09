@@ -8,6 +8,9 @@
       </div>
 
       <div v-if="error" class="mb-6 rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">{{ error }}</div>
+      <div v-if="cartStore.hasUnavailableItems" class="mb-6 rounded-md border border-status-danger/30 bg-status-danger/10 p-4 text-sm text-status-danger" role="alert">
+        Some items are unavailable or exceed current stock. Return to your cart to update or remove them before checkout.
+      </div>
 
       <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <form class="border-y border-accent-200 py-6" @submit.prevent="submitCheckout">
@@ -25,7 +28,7 @@
           <FormButton
             :loading="isSubmitting"
             loading-text="Processing..."
-            :disabled="cartStore.isEmpty || isCalculating || !checkoutSummary"
+            :disabled="cartStore.isEmpty || cartStore.hasUnavailableItems || isCalculating || !checkoutSummary"
             class="mt-8"
           >
             Continue to payment
@@ -132,6 +135,10 @@ async function refreshCheckoutTotals() {
   checkoutSummary.value = null
 
   try {
+    if (cartStore.hasUnavailableItems) {
+      calculationError.value = 'Update or remove unavailable or over-stock items before checkout.'
+      return false
+    }
     checkoutSummary.value = await calculateCheckout(form)
     return true
   } catch (err: any) {
@@ -145,6 +152,10 @@ async function refreshCheckoutTotals() {
 async function submitCheckout() {
   if (!validateForm() || isSubmitting.value) return
   error.value = ''
+  if (cartStore.hasUnavailableItems) {
+    error.value = 'Update or remove unavailable or over-stock items before checkout.'
+    return
+  }
 
   if (!await refreshCheckoutTotals()) {
     error.value = calculationError.value

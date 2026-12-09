@@ -37,6 +37,9 @@
             {{ cartStore.totalItems }} item{{ cartStore.totalItems === 1 ? '' : 's' }}
           </span>
         </div>
+        <p v-if="cartStore.hasUnavailableItems" class="mb-5 rounded-ui border border-status-danger/30 bg-status-danger/10 p-4 text-sm text-status-danger" role="alert">
+          Some items are unavailable or exceed current stock. Update or remove them before checkout.
+        </p>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <!-- Items List -->
           <div class="lg:col-span-2">
@@ -45,6 +48,7 @@
                 v-for="item in cartStore.items"
                 :key="item.id"
                 :item="item"
+                :error="itemUpdateErrors[String(item.id)] || ''"
                 @update-quantity="handleUpdateQuantity"
                 @remove="handleRemoveItem"
               />
@@ -79,7 +83,7 @@
               <FormButton
                 :loading="isCheckingOut"
                 loading-text="Proceeding..."
-                :disabled="cartStore.isEmpty"
+                :disabled="cartStore.isEmpty || cartStore.hasUnavailableItems"
                 class="w-full justify-center mb-3"
                 @click="handleCheckout"
               >
@@ -133,6 +137,7 @@ const { fetchCart, removeFromCart, updateCartItem } = useCartApi()
 const isLoading = ref<boolean>(true)
 const isCheckingOut = ref<boolean>(false)
 const error = ref<string | null>(null)
+const itemUpdateErrors = ref<Record<string, string>>({})
 
 function formatPrice(price: number): string {
   // Handle invalid values
@@ -141,14 +146,24 @@ function formatPrice(price: number): string {
 }
 
 async function handleUpdateQuantity(itemId: number, quantity: number): Promise<void> {
+  const key = String(itemId)
+  delete itemUpdateErrors.value[key]
   if (quantity <= 0) {
     await handleRemoveItem(itemId)
   } else {
-    await updateCartItem(itemId, quantity)
+    try {
+      const response = await updateCartItem(itemId, quantity)
+      if (response?.status !== 'success') {
+        itemUpdateErrors.value[key] = response?.message || 'Unable to update item quantity.'
+      }
+    } catch (err: any) {
+      itemUpdateErrors.value[key] = err?.data?.message || err?.message || 'Unable to update item quantity.'
+    }
   }
 }
 
 async function handleRemoveItem(itemId: number): Promise<void> {
+  delete itemUpdateErrors.value[String(itemId)]
   await removeFromCart(itemId)
 }
 

@@ -152,6 +152,14 @@ export const useCartApi = () => {
     } catch (error: any) {
       const errorMessage = error?.data?.message || error?.message || 'Failed to update cart item'
       cartStore.setError(errorMessage)
+      const availableStock = error?.data?.data?.available_stock ?? error?.data?.available_stock
+      if (availableStock !== undefined && availableStock !== null && Number.isFinite(Number(availableStock))) {
+        try {
+          await fetchCart({ suppressAuthError: true })
+        } catch (refreshError) {
+          console.error('Failed to refresh cart after an availability error:', refreshError)
+        }
+      }
       toast.error(errorMessage)
       console.error('Error updating cart item:', error)
       throw error

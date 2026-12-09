@@ -13,12 +13,22 @@ export interface CartItem {
   }
   quantity: number
   subtotal: number
+  is_available?: boolean
+  stock_status?: 'in_stock' | 'low_stock' | 'out_of_stock' | 'unavailable'
+  max_quantity?: number | null
 }
 
 export interface Cart {
   items: CartItem[]
   total: number
   item_count: number
+}
+
+export function isCartItemUnavailable(item: CartItem): boolean {
+  return item.is_available === false ||
+    item.stock_status === 'out_of_stock' ||
+    item.stock_status === 'unavailable' ||
+    (typeof item.max_quantity === 'number' && item.quantity > item.max_quantity)
 }
 
 export const useCartStore = defineStore('cart', () => {
@@ -47,6 +57,7 @@ export const useCartStore = defineStore('cart', () => {
   const total = computed(() => subtotal.value)
 
   const isEmpty = computed(() => items.value.length === 0)
+  const hasUnavailableItems = computed(() => items.value.some(isCartItemUnavailable))
 
   // Actions
   const setItems = (newItems: CartItem[]) => {
@@ -112,6 +123,7 @@ export const useCartStore = defineStore('cart', () => {
     subtotal,
     total,
     isEmpty,
+    hasUnavailableItems,
 
     // Actions
     setItems,
