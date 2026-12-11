@@ -8,6 +8,10 @@ response contracts. Backend changes are live on Render per the project owner
 (2026-12-09). Check a frontend item only after its UI behavior is implemented
 and verified against the live contract.
 
+**Checkbox convention:** `[x]` means the frontend behavior is implemented and
+verified. A completed code change that still needs deployment or an authenticated
+live check remains `[ ]` until that verification is complete.
+
 ## P0 - Production proxy
 
 - [x] **Same-origin API and Sanctum proxy.** Vercel rewrites `/api/*` and
@@ -94,8 +98,8 @@ changes are required for `CAT-01`, `CAT-02`, `ONB-03`, `A-05`, or `ONB-05`.
   products; direct sellers to the appropriate edit/publish flow.
 - [x] **BD-02 - Buyer dashboard failures.** Show an explicit error state when
   `getOrders` fails instead of presenting zeroed KPIs as real data.
-- [ ] **MKT-01 - Product room chips.** Render `product.locations` on marketplace
-  cards using the now-available list payload.
+- [x] **MKT-01 - Product room chips.** Marketplace cards consume
+  `product.locations` from the list payload.
 - [ ] **MKT-02 / MKT-08 - Product rating and sales metadata.** Add rating,
   review-count, and sales-count presentation when those fields are delivered
   by the backend.

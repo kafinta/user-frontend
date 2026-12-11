@@ -14,7 +14,7 @@ feature is implemented on both sides and where they disagree.
 | Package manager | Composer | npm |
 | Default URL | `http://127.0.0.1:8000` | `http://localhost:3000` |
 | Size | 23 controllers · 13 services · 24 models · 20 API resources · 31 migrations · 126 routes | 39 pages · 112 components · 17 composables · 4 stores |
-| Tests | **none** (`phpunit.xml` present, `tests/` empty) | 6 unit tests (status mapping only) |
+| Tests | PHPUnit unit/feature suite exists | Frontend Vitest unit suite plus UI/build verification |
 | Style tooling | Laravel Pint | none configured |
 
 Key backend dependencies: `laravel/sanctum` (session auth), `laravel/socialite`
@@ -49,8 +49,9 @@ Two operational facts that are easy to miss:
 - **Email is queued by default.** `EmailService::dispatchEmail` queues unless the
   mail is flagged critical or `queue.default` is `sync`, so verification and
   password-reset mail needs a running worker.
-- **KYC and product images use the public disk.** Storage URLs are reachable
-  directly as `/storage/...` (see `ONB-03` in the audit).
+- **Product images use public storage.** KYC identity documents use private
+  storage and must be downloaded through the authorized seller/admin endpoint,
+  never through `/storage/seller-documents/...` (see `ONB-03`).
 
 ## 3. Authentication and session model
 
@@ -123,8 +124,9 @@ Notes that matter for feature work:
   duplicated in several validators (`PRD-03`).
 - Orders have **two status levels**: item status (seller-controlled) and overall
   status (derived). The UI treats it as one (`ORD-08`).
-- Variants exist in the schema and API but are absent from `ProductResource`, so
-  no product response can express them (`INV-03`).
+- Variants exist in the backend and are exposed by public/detail resources. The
+  frontend variant management and selection flows remain to be integrated
+  (`INV-02`, `INV-03`).
 
 ## 7. Frontend conventions
 
@@ -186,8 +188,11 @@ Seeded seller accounts exist for manual testing (`backend/database/seeders/Produ
 |---|---|
 | `README.md` | index of this folder |
 | `PROJECT-OVERVIEW.md` | this file — how the two apps fit together |
+| `BACKEND-CONTRACT-STATUS.md` | source of truth for backend readiness |
+| `FRONTEND-UPDATE-GUIDE.md` | current API payloads and integration steps |
+| `FRONTEND-IMPLEMENTATION-TRACKER.md` | source of truth for frontend completion |
 | `FEATURE-AUDIT.md` | per-feature backend vs frontend comparison, 105 findings with evidence |
-| `BACKEND-CONTRACT-GAPS.md` | consolidated: what the backend offers unused, what the frontend needs, what is broken |
+| `BACKEND-CONTRACT-GAPS.md` | concise remaining frontend/backend work backlog |
 | `UI-SYSTEM-CHECKLIST.md` | redesign progress tracker |
 | `UI-COMPONENT-STANDARDS.md` | component/token contract and API reference |
 | `UI-MODEL-WORKFLOW.md` | ownership rules for multi-agent UI work |
@@ -196,23 +201,21 @@ Seeded seller accounts exist for manual testing (`backend/database/seeders/Produ
 
 ## 11. Cross-cutting risks
 
-These are the themes that recur across features; each is evidenced in
-`FEATURE-AUDIT.md`.
+Current risks, reconciled against the status documents:
 
-1. **Unauthenticated writes** — the catalogue CRUD routes have no middleware
-   (`CAT-01`), and the attribute schema can be rewritten by any logged-in user
-   (`CAT-02`).
-2. **Public exposure of private files** — KYC documents are served from the
-   public disk (`ONB-03`); debug routes expose tokens and config (`A-05`).
-3. **Fabricated data in the UI** — zeroed earnings (`SD-02`), invented rating
-   distribution (`REV-02`), permanently-lit notification dot (`NOTIF-01`), a
-   `completed` order state that is never written (`ORD-03`).
-4. **Backend built, frontend absent** — inventory (`INV-01`), variants
-   (`INV-02`), notifications (`NOTIF-01`), review submission (`REV-03`), bulk
-   actions (`PRD-06`), discounts (`PRD-07`).
-5. **Contract drift between list and detail** — category as string vs object
-   (`MKT-07`), rooms missing from lists (`MKT-01`), `total` missing for sellers
-   (`ORD-01`, `SD-03`).
-6. **Money paths with client-side assumptions** — cart totals recomputed
-   client-side (`CRT-06`), checkout discarding server totals (`PAY-02`), stock
-   reserved before payment (`PAY-01`).
+1. **P0 security hardening is complete in the reconciled backend status**
+   (`CAT-01`, `CAT-02`, `ONB-03`, `A-05`, `ONB-05`).
+2. **Live verification remains.** 2FA, cart, publish validation, notifications,
+   and notification preferences have frontend implementations but need
+   authenticated live checks.
+3. **Money and stock integrity is partly complete.** Checkout totals and cart
+   availability are corrected, but unpaid orders are not yet expired/restocked
+   (`PAY-01`).
+4. **Backend capabilities are ahead of the UI.** Variants, earnings/payouts,
+   refunds, and most notification behavior need frontend integration.
+5. **Review and marketplace payloads remain incomplete.** Latest reviews,
+   verified purchase derivation, list rating/sales fields, and ranked filters
+   need backend work.
+6. **Frontend guardrails must stay authoritative.** Status, totals, stock, and
+   availability should come from the API; no client fallback should invent
+   financial or inventory values.

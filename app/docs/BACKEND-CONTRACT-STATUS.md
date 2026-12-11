@@ -1,5 +1,12 @@
 # Backend Contract & Audit Status
 
+**Reconciled: 2026-12-11**
+
+This is the source of truth for backend readiness. UI implementation status is
+tracked separately in [FRONTEND-IMPLEMENTATION-TRACKER.md](FRONTEND-IMPLEMENTATION-TRACKER.md).
+Historical findings in [FEATURE-AUDIT.md](FEATURE-AUDIT.md) are evidence, not
+current status.
+
 Consolidated tracker covering:
 1. **Part 1 — Frontend Audit & Contract Status** (shareable with the frontend team)
 2. **Part 2 — Internal Backend Bugs, Hardening & Documentation Drift**
@@ -95,4 +102,4 @@ Consolidated tracker covering:
 | D-05 | `docs/systems/top-products-api.md` | ✅ Done | Aligned JSON payload with `ProductListResource` and documented `GET /api/products/trending`. |
 | D-06 | `docs/TWO_FACTOR_AUTHENTICATION.md` | ✅ Done | Removed duplicate bottom half and documented `challenge_token` + `POST /api/2fa/challenge`. |
 | D-07 | `docs/FRONTEND-ORDER-PAYMENT-GUIDE.md` & `docs/PAYSTACK-SETUP.md` | ✅ Done | Updated paginated `GET /api/orders`, refund endpoint, `/api/seller/orders`, `ShippingRate` `free_above`, and `FRONTEND_URL` fallback. |
-| D-08 | `docs/P0-SECURITY-BRIEF.md` & `postman/kafinta-auth-tests.json` | ⚠️ Partial | Fixed `postman/kafinta-auth-tests.json` dead routes/methods; `docs/P0-SECURITY-BRIEF.md` remains untracked; `kafinta-onboarding-tests.json` and `kafinta-product-tests.json` still use legacy paths. |
+| D-08 | `docs/P0-SECURITY-BRIEF.md` & Postman collections | ⚠️ Partial | `P0-SECURITY-BRIEF.md` is retained with a reconciled historical notice. Postman onboarding/product collections still need a current contract pass. |

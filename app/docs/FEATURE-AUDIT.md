@@ -1,5 +1,13 @@
 # Kafinta — Feature Audit
 
+> **Historical reconciliation notice (2026-12-11):** This file preserves the
+> original 105-finding code-read audit and finding IDs. It is not the
+> source of truth for current status. Before acting on an item, reconcile it
+> against [BACKEND-CONTRACT-STATUS.md](BACKEND-CONTRACT-STATUS.md),
+> [FRONTEND-UPDATE-GUIDE.md](FRONTEND-UPDATE-GUIDE.md), and
+> [FRONTEND-IMPLEMENTATION-TRACKER.md](FRONTEND-IMPLEMENTATION-TRACKER.md).
+> Many findings marked urgent below were fixed after the audit.
+
 This document compares how each feature is implemented in the Laravel backend
 (`Dev/backend/kafinta`) and the Nuxt frontend (`Dev/Frontend/kafinta`), records
 where they disagree, and lists what is missing on either side.
@@ -7,17 +15,11 @@ where they disagree, and lists what is missing on either side.
 It is written slice by slice. A slice is only complete when both surfaces have
 been read end to end and the findings have evidence.
 
-> **Urgent — resolve before release**
->
-> - `CAT-01` — catalogue write endpoints are unauthenticated (anonymous create,
->   update, delete of categories, locations, subcategories, attributes).
-> - `CAT-02` — any authenticated user can rewrite a subcategory's attribute schema.
-> - `ONB-03` — KYC identity documents are stored on the public disk.
-> - `A-05` — development/debug routes are publicly routable and expose
->   verification tokens and OAuth configuration state.
->
-> These are code-read findings; no destructive request was sent to the running
-> API. Evidence is in the corresponding slice sections.
+> **Historical findings:** The four items above describe the code state at the
+> time of the audit. P0 follow-up status is reconciled in
+> [BACKEND-CONTRACT-STATUS.md](BACKEND-CONTRACT-STATUS.md). Do not treat an
+> old code-read finding as an unresolved current issue unless the status table
+> also marks it unresolved.
 
 ## How to read this document
 

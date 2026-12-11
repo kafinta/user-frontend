@@ -26,8 +26,8 @@ const username = computed(() => authStore.user?.username || 'user')
   <LayoutsDashboard mode="seller" page-title="Earnings Overview">
     <UiResponse
       status="warning"
-      title="Earnings & payout reporting isn't available yet"
-      description="Live payout balances, cleared funds, and withdrawal history require a backend payout contract that isn't live yet. You can view your per-order share on the Orders page."
+      title="Earnings & payout reporting isn't integrated yet"
+      description="The backend earnings and payout endpoints are live, but this reporting interface is still awaiting frontend integration. You can view your per-order share on the Orders page."
       action-label="View Seller Orders"
       @action="router.push({ name: 'username-selling-orders', params: { username } })"
     />
