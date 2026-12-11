@@ -62,10 +62,6 @@
               <span v-if="product.category?.name">{{ product.category.name }}</span>
               <span v-if="product.subcategory?.name" aria-hidden="true">›</span>
               <span v-if="product.subcategory?.name">{{ product.subcategory.name }}</span>
-              <template v-for="location in product.locations || []" :key="location.id">
-                <span aria-hidden="true">›</span>
-                <span>{{ location.name }}</span>
-              </template>
             </div>
             <div v-if="product.description" class="mb-2">
               <UiTypographyP class="line-clamp-3">{{ product.description }}</UiTypographyP>

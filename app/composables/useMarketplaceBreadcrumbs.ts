@@ -13,8 +13,8 @@ export const useMarketplaceBreadcrumbs = () => {
   const filtersStore = useFiltersStore()
 
   /**
-   * Generate marketplace breadcrumbs for independent room and category filters.
-   * 
+   * Generate marketplace breadcrumbs using category and subcategory hierarchy.
+   *
    * @param currentPageLabel - The label for the current page (e.g., "Products", "Categories")
    * @param currentPageRoute - Optional route for the current page (if it should be clickable)
    */
@@ -22,33 +22,8 @@ export const useMarketplaceBreadcrumbs = () => {
     const items: BreadcrumbItem[] = []
 
     // Get current selections from URL
-    const locationSlug = typeof route.query.location === 'string' ? route.query.location : ''
     const categorySlug = typeof route.query.category === 'string' ? route.query.category : ''
     const subcategorySlug = typeof route.query.subcategory === 'string' ? route.query.subcategory : ''
-
-    const rawLocationIds = route.query['location_id[]'] || route.query.location_id
-    const locationIds = Array.isArray(rawLocationIds)
-      ? rawLocationIds
-      : rawLocationIds ? [rawLocationIds] : []
-    const locations = locationSlug
-      ? filtersStore.locations.filter(location =>
-          location.slug === locationSlug || locationIds.includes(String(location.id))
-        )
-      : filtersStore.locations.filter(location => locationIds.includes(String(location.id)))
-
-    // Add selected locations as independent product filters.
-    for (const location of locations) {
-      items.push({
-        label: location.name,
-        route: {
-          path: '/marketplace/products',
-          query: {
-            ...(location.slug && { location: location.slug }),
-            location_id: location.id
-          }
-        }
-      })
-    }
 
     // Add Category if selected
     const categoryId = route.query.category_id
