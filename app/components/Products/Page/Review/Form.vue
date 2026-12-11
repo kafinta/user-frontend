@@ -1,34 +1,54 @@
 <template>
-  <section class="mt-6 rounded-ui border border-ui-border bg-surface p-5">
-    <h3 class="text-base font-semibold text-content">Write a review</h3>
-    <p class="mt-1 text-sm text-content-muted">
-      You can review this product once an order containing it has been delivered.
-    </p>
+  <section id="write-review" class="mt-5 rounded-ui border border-ui-border bg-surface p-4 sm:p-5">
+    <div class="flex items-start gap-3">
+      <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-brand/20 bg-brand/10 text-brand">
+        <UiIcon name="star" size="sm" />
+      </span>
+      <div>
+        <h3 class="text-base font-semibold text-content">Write a review</h3>
+        <p class="mt-1 text-sm leading-6 text-content-muted">
+          You can review this product once an order containing it has been delivered.
+        </p>
+      </div>
+    </div>
 
-    <form class="mt-5 space-y-4" @submit.prevent="submit">
-      <div v-for="aspect in aspects" :key="aspect.key" class="flex flex-wrap items-center gap-3">
-        <span class="w-44 text-sm text-content-muted">{{ aspect.label }}</span>
-        <div class="flex items-center gap-1" role="radiogroup" :aria-label="aspect.label">
-          <label
-            v-for="n in 5"
-            :key="n"
-            class="cursor-pointer rounded-ui-sm focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2 focus-within:ring-offset-surface"
-            :aria-label="`${n} out of 5`"
-          >
-            <input
-              v-model.number="ratings[aspect.key]"
-              type="radio"
-              class="sr-only"
-              :name="aspect.key"
-              :value="n"
-              :disabled="isSubmitting"
+    <form class="mt-4 space-y-3" @submit.prevent="submit">
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div
+          v-for="aspect in aspects"
+          :key="aspect.key"
+          class="rounded-ui-sm border border-ui-border bg-surface-muted p-3 sm:p-4"
+        >
+          <p :id="`rating-label-${aspect.key}`" class="text-sm font-medium text-content">
+            {{ aspect.label }}
+          </p>
+          <div class="mt-2 flex items-center gap-1" role="radiogroup" :aria-labelledby="`rating-label-${aspect.key}`">
+            <label
+              v-for="n in 5"
+              :key="n"
+              class="cursor-pointer rounded-ui-sm focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2 focus-within:ring-offset-surface"
+              :class="{ 'cursor-not-allowed opacity-50': isSubmitting }"
+              @mouseenter="hoveredRatings[aspect.key] = n"
+              @mouseleave="hoveredRatings[aspect.key] = 0"
+              @focusin="focusedRatings[aspect.key] = n"
+              @focusout="focusedRatings[aspect.key] = 0"
             >
-            <UiIcon
-              name="star"
-              size="md"
-              :class="n <= ratings[aspect.key] ? 'text-brand' : 'text-content-muted'"
-            />
-          </label>
+              <input
+                v-model.number="ratings[aspect.key]"
+                type="radio"
+                class="sr-only"
+                :name="aspect.key"
+                :value="n"
+                :aria-label="`${n} out of 5`"
+                :disabled="isSubmitting"
+              >
+              <UiIcon
+                name="star"
+                size="md"
+                :class="starClass(aspect.key, n)"
+              />
+            </label>
+          </div>
         </div>
       </div>
 
@@ -39,7 +59,7 @@
         <textarea
           id="review-comment"
           v-model="comment"
-          rows="4"
+          rows="3"
           maxlength="2000"
           :disabled="isSubmitting"
           placeholder="How was the product and the delivery?"
@@ -86,6 +106,18 @@ const ratings = reactive({
   product_quality: 0,
   shipping: 0
 })
+const hoveredRatings = reactive({
+  value_for_money: 0,
+  true_to_description: 0,
+  product_quality: 0,
+  shipping: 0
+})
+const focusedRatings = reactive({
+  value_for_money: 0,
+  true_to_description: 0,
+  product_quality: 0,
+  shipping: 0
+})
 const comment = ref('')
 const isSubmitting = ref(false)
 const error = ref('')
@@ -94,9 +126,18 @@ const toast = useAppToast()
 
 const canSubmit = computed(() => aspects.every(aspect => ratings[aspect.key] >= 1))
 
+function starClass(key, value) {
+  const previewRating = hoveredRatings[key] || focusedRatings[key] || ratings[key]
+  return value <= previewRating
+    ? 'text-brand fill-current'
+    : 'text-content-muted fill-none'
+}
+
 function resetForm() {
   for (const aspect of aspects) {
     ratings[aspect.key] = 0
+    hoveredRatings[aspect.key] = 0
+    focusedRatings[aspect.key] = 0
   }
   comment.value = ''
 }

@@ -1,5 +1,5 @@
 <template>
-  <article class="grid gap-3">
+  <article class="grid gap-2">
     <div class="flex gap-2" :aria-label="`Rated ${review} out of 5`">
       <ProductsReviewStars :review="review" />
     </div>

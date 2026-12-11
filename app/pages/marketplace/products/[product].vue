@@ -11,40 +11,30 @@
       </div>
 
       <div v-if="isLoading || product" class="w-full">
-        <nav aria-label="Product information sections" class="mb-5 flex gap-2 overflow-x-auto border-b border-ui-border">
-          <button
-            v-for="tab in tabs"
-            :key="tab.key"
-            type="button"
-            :aria-pressed="activeTab === tab.key"
-            @click="handleTabClick(tab.key)"
-            :class="[
-              'whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium transition-colors duration-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
-              activeTab === tab.key ? 'border-brand text-brand' : 'border-transparent text-content-muted hover:text-content'
-            ]"
-          >
-            {{ tab.label }}
-          </button>
-          <button
-            type="button"
-            @click="scrollToSection('reviews')"
-            class="whitespace-nowrap border-b-2 border-transparent px-4 py-3 text-sm font-medium text-content-muted transition-colors duration-ui hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-          >
-            Reviews
-          </button>
+        <nav aria-label="Jump to product information" class="mb-8 border-y border-ui-border py-3">
+          <ul class="flex list-none gap-2 overflow-x-auto p-0">
+            <li v-for="section in productSections" :key="section.id" class="shrink-0">
+              <a
+                :href="`#${section.id}`"
+                class="inline-flex min-h-10 items-center rounded-ui-sm border border-ui-border px-3 py-2 text-sm font-medium text-content-muted transition-colors duration-ui hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              >
+                {{ section.label }}
+              </a>
+            </li>
+          </ul>
         </nav>
 
-        <div class="mb-10">
-          <div role="region" aria-label="Product description" v-show="activeTab === 'description'">
+        <div class="grid gap-6">
+          <div id="product-description" class="scroll-mt-24" tabindex="-1">
             <ProductsPageDescription :product="product" :isLoading="isLoading" />
           </div>
-          <div role="region" aria-label="Product specifications" v-show="activeTab === 'specs'">
+          <div id="product-specifications" class="scroll-mt-24" tabindex="-1">
             <ProductsPageSpecifications :product="product" :attributes="attributes" :isLoading="isLoading" />
           </div>
         </div>
       </div>
 
-      <section v-if="isLoading || product" ref="reviewsRef" id="reviews" class="scroll-mt-24 py-4">
+      <section v-if="isLoading || product" id="reviews" class="scroll-mt-24 py-6" tabindex="-1">
         <ProductsPageReview :product="product" :reviews="reviews" :isLoading="isLoading" />
         <ProductsPageReviewForm
           v-if="product?.id && authStore.isAuthenticated && !isLoading"
@@ -75,17 +65,16 @@
   </LayoutsMarketplace>
 </template>
 <script setup>
-import { ref, onMounted, watch, nextTick } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useProductsApi } from '~/composables/useProductsApi';
 import { useAuthStore } from '~/stores/auth';
 
-const tabs = [
-  { key: 'description', label: 'Description' },
-  { key: 'specs', label: 'Specifications' },
+const productSections = [
+  { id: 'product-description', label: 'Description' },
+  { id: 'product-specifications', label: 'Specifications' },
+  { id: 'reviews', label: 'Reviews' }
 ];
-const activeTab = ref('description');
-const reviewsRef = ref(null);
 
 const product = ref(null);
 const attributes = ref([]);
@@ -119,18 +108,6 @@ async function onReviewSubmitted() {
   } catch {
     // Keep existing product payload if summary refresh fails
   }
-}
-
-function handleTabClick(key) {
-  activeTab.value = key;
-}
-function scrollToSection(section) {
-  nextTick(() => {
-    const el = section === 'reviews' ? reviewsRef.value : null;
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  });
 }
 
 async function fetchProductAndAttributes(slug) {

@@ -1,12 +1,11 @@
 <template>
-  <div class="flex gap-2 items-center">
+  <div class="flex items-center gap-1" role="img" :aria-label="`Rated ${review} out of 5`">
     <UiIcon
       v-for="star in 5"
       :key="star"
       name="star"
       size="sm"
-      :style="{ opacity: getStarOpacity(star) }"
-      class="text-brand [&>svg]:fill-current"
+      :class="getStarClass(star)"
     />
   </div>
 </template>
@@ -15,16 +14,14 @@ export default {
   props: {
     review: {
       type: Number,
-      default: 5
+      default: 0
     }
   },
   methods: {
-    getStarOpacity(star) {
-      if (this.review % 1 > 0.7) {
-        return Math.round(this.review) >= star ? 1 : 0.4;
-      } else {
-        return Math.floor(this.review) >= star ? 1 : 0.4;
-      }
+    getStarClass(star) {
+      return Math.round(this.review) >= star
+        ? 'text-brand fill-current'
+        : 'text-content-muted fill-none'
     },
   },
 }
