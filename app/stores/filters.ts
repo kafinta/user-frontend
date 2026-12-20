@@ -318,7 +318,7 @@ export const useFiltersStore = defineStore('filters', () => {
           data: {
             subcategory: Subcategory
           }
-        }>(`api/subcategories/${subcategory_id}`)
+        }>(`/api/subcategories/${subcategory_id}`)
 
         if (response.data?.subcategory) {
           selectedSubcategory.value = {

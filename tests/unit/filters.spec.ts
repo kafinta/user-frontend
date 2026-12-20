@@ -69,6 +69,7 @@ describe('useFiltersStore catalogue API paths', () => {
     vi.mocked(useCustomFetch)
       .mockResolvedValueOnce({ data: [] } as never)
       .mockResolvedValueOnce({ data: { subcategories: [] } } as never)
+      .mockResolvedValueOnce({ data: { subcategory: { id: 25, name: 'Sofas' } } } as never)
   })
 
   it('requests categories and subcategories without trailing slashes', async () => {
@@ -76,11 +77,13 @@ describe('useFiltersStore catalogue API paths', () => {
 
     await filtersStore.fetchCategories()
     await filtersStore.fetchSubcategories(25)
+    await filtersStore.fetchSubcategoryDetails(25)
 
     expect(useCustomFetch).toHaveBeenNthCalledWith(1, '/api/categories')
     expect(useCustomFetch).toHaveBeenNthCalledWith(
       2,
       '/api/subcategories?category_id=25'
     )
+    expect(useCustomFetch).toHaveBeenNthCalledWith(3, '/api/subcategories/25')
   })
 })
