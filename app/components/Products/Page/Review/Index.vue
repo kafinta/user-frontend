@@ -140,6 +140,7 @@ const distribution = computed(() => {
   const total = reviewItems.value.length || 1;
   return bands.map(band => ({
     rating: band.rating,
+    count: band.count,
     percentage: Math.round((band.count / total) * 100)
   }));
 });
