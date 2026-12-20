@@ -2,18 +2,24 @@
   <LayoutsDashboard mode="buyer">
     <div class="w-full">
       <div class="mb-8">
-        <NuxtLink :to="{ name: 'username-buying-cart', params: { username: username } }" class="text-sm text-primary hover:underline">Back to cart</NuxtLink>
+        <NuxtLink :to="{ name: 'username-buying-cart', params: { username: username } }" class="text-sm text-brand hover:underline">Back to cart</NuxtLink>
         <UiTypographyH2 class="mt-3">Checkout</UiTypographyH2>
-        <UiTypographyP class="mt-2 text-accent-600">Enter your delivery details. Your final total is calculated by the server before payment.</UiTypographyP>
+        <UiTypographyP class="mt-2 text-content-muted">Enter your delivery details. Your final total is calculated by the server before payment.</UiTypographyP>
       </div>
 
-      <div v-if="error" class="mb-6 rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">{{ error }}</div>
-      <div v-if="cartStore.hasUnavailableItems" class="mb-6 rounded-md border border-status-danger/30 bg-status-danger/10 p-4 text-sm text-status-danger" role="alert">
-        Some items are unavailable or exceed current stock. Return to your cart to update or remove them before checkout.
+      <div v-if="error" class="mb-6 rounded-ui border border-status-danger/30 bg-status-danger/10 p-4 text-sm text-status-danger" role="alert">{{ error }}</div>
+      <div v-if="cartStore.hasUnavailableItems" class="mb-6 rounded-ui border border-status-danger/30 bg-status-danger/10 p-4 text-sm text-status-danger" role="alert">
+        <p>Some items are unavailable or exceed current stock. Return to your cart to update or remove them before checkout.</p>
+        <NuxtLink
+          :to="{ name: 'username-buying-cart', params: { username: username } }"
+          class="mt-2 inline-flex font-medium underline underline-offset-2"
+        >
+          Review cart items
+        </NuxtLink>
       </div>
 
       <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <form class="border-y border-accent-200 py-6" @submit.prevent="submitCheckout">
+        <form class="border-y border-ui-border py-6" @submit.prevent="submitCheckout">
           <div class="grid gap-5 sm:grid-cols-2">
             <FormInput v-model:inputValue="form.shipping_name" label="Full name" :error="errors.shipping_name" autocomplete="name" />
             <FormInput v-model:inputValue="form.shipping_phone" label="Phone number" :error="errors.shipping_phone" autocomplete="tel" />
@@ -35,18 +41,18 @@
           </FormButton>
         </form>
 
-        <aside class="h-fit border border-accent-200 bg-accent-50 p-5">
+        <aside class="h-fit rounded-ui border border-ui-border bg-surface-muted p-5">
           <UiTypographyH3 class="mb-5">Order summary</UiTypographyH3>
-          <div class="space-y-3 border-b border-accent-200 pb-5 text-sm">
+          <div class="space-y-3 border-b border-ui-border pb-5 text-sm">
             <div v-for="item in cartStore.items" :key="item.id" class="flex justify-between gap-4">
-              <span class="min-w-0 text-accent-600">{{ item.product.name }} × {{ item.quantity }}</span>
+              <span class="min-w-0 text-content-muted">{{ item.product.name }} × {{ item.quantity }}</span>
             </div>
           </div>
-          <div v-if="isCalculating" class="py-5 text-sm text-accent-600" role="status">
+          <div v-if="isCalculating" class="py-5 text-sm text-content-muted" role="status">
             Calculating your total…
           </div>
           <div v-else-if="!checkoutSummary" class="space-y-3 py-5">
-            <p class="text-sm text-red-700" role="alert">
+            <p class="text-sm text-status-danger" role="alert">
               {{ calculationError || 'Checkout totals are unavailable.' }}
             </p>
             <UiButton type="button" variant="outline" @click="refreshCheckoutTotals">
@@ -55,20 +61,20 @@
           </div>
           <div v-else class="space-y-3 pt-5 text-sm">
             <div class="flex justify-between">
-              <span class="text-accent-600">Subtotal</span>
+              <span class="text-content-muted">Subtotal</span>
               <span>₦{{ formatPrice(checkoutSummary.subtotal) }}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-accent-600">Shipping</span>
+              <span class="text-content-muted">Shipping</span>
               <span>₦{{ formatPrice(checkoutSummary.shipping) }}</span>
             </div>
-            <div class="flex justify-between border-b border-accent-200 pb-3">
-              <span class="text-accent-600">Tax</span>
+            <div class="flex justify-between border-b border-ui-border pb-3">
+              <span class="text-content-muted">Tax</span>
               <span>₦{{ formatPrice(checkoutSummary.tax) }}</span>
             </div>
             <div class="flex justify-between font-semibold">
               <span>Total</span>
-              <span class="text-primary">₦{{ formatPrice(checkoutSummary.total) }}</span>
+              <span class="text-brand">₦{{ formatPrice(checkoutSummary.total) }}</span>
             </div>
           </div>
         </aside>
