@@ -80,9 +80,10 @@ changes are required for `CAT-01`, `CAT-02`, `ONB-03`, `A-05`, or `ONB-05`.
 - [ ] **PAY-03 - Shipping method selection.** Fetch shipping methods, refresh
   server calculations when cart or shipping choice changes, and submit the
   selected method. Keep the existing server-authoritative totals behavior.
+  Implemented; deployment and live verification remain.
 - [ ] **Paid-order refund requests.** Show refund eligibility and submit a
-  reason through the buyer order flow; display the resulting status. The
-  backend contract is available.
+  reason through the buyer order flow; display the resulting status.
+  Implemented; deployment and live verification remain.
 
 ## P3 - Data integration and correctness
 
@@ -93,7 +94,7 @@ changes are required for `CAT-01`, `CAT-02`, `ONB-03`, `A-05`, or `ONB-05`.
 - [ ] **ORD-04 - Order pagination and server-side status filters.** Consume
   `orders` and `pagination` from buyer and seller responses; request page and
   status from the API rather than filtering only the current client-side page.
-  Backend support is ready.
+  Implemented; deployment and live verification remain.
 - [x] **PRD-01 - Product actions.** Hide Resume for `draft` and `denied`
   products; direct sellers to the appropriate edit/publish flow.
 - [x] **BD-02 - Buyer dashboard failures.** Show an explicit error state when
@@ -109,7 +110,7 @@ changes are required for `CAT-01`, `CAT-02`, `ONB-03`, `A-05`, or `ONB-05`.
 - [ ] **ONB-03 / ONB-04 - KYC status and private document UX.** Show none,
   pending, approved, and rejected states with rejection reasons; use the
   authorized document endpoint and never expose private files through
-  `/storage`.
+  `/storage`. Implemented; deployment and live verification remain.
 - [ ] **REV-05 / REV-06 / REV-07 - Review data presentation.** Render
   verified-purchase status, loaded latest reviews, and the agreed image shape
   after backend resource fixes are live.
@@ -273,4 +274,23 @@ light/dark and responsive QA.
   messages, and cart/checkout guards for unavailable or over-stock items.
 - Preserved publish API error details so required-attribute `422` responses
   show the backend message and a direct link to product specifications.
+- These items remain unchecked until deployment and live verification.
+
+### 2026-12-26 - Order pagination, shipping selection, refunds, and KYC status UX
+
+- **ORD-04**: Added `getOrdersPage` and `getSellerOrdersPage` (pointing seller
+  requests to `/api/seller/orders`), normalized paginated responses (`orders` +
+  `pagination`), added server-side `?page=` and `?status=` filtering plus
+  `UiPagination` controls on buyer and seller order pages, and migrated
+  `Ui/Pagination.vue` and `buying/orders/index.vue` to semantic design tokens.
+- **PAY-03**: Wired `GET /api/checkout/shipping-methods` on `buying/checkout.vue`,
+  re-running `POST /api/checkout/calculate` when the selected method changes and
+  submitting `shipping_method` on `POST /api/checkout/place-order`.
+- **Paid-order refunds**: Added 24-hour refund eligibility state, refund status
+  and note display, and `POST /api/orders/{orderNumber}/refund` submission on
+  `buying/orders/[id].vue`, plus inline cancel confirmation and semantic tokens.
+- **ONB-03 / ONB-04**: Updated `useOnboarding`, `selling/onboarding/index.vue`,
+  and `selling/onboarding/kyc.vue` to handle `none | pending | approved | rejected`
+  KYC states, show `rejection_reason` with resubmission, and preview private KYC
+  documents via authenticated `GET /api/sellers/{seller}/document`.
 - These items remain unchecked until deployment and live verification.
