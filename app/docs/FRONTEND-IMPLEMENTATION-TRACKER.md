@@ -61,7 +61,8 @@ changes are required for `CAT-01`, `CAT-02`, `ONB-03`, `A-05`, or `ONB-05`.
 
 - [ ] **INV-02 / INV-03 - Product variants.** Seller variant management and
   buyer variant selection, price/stock/gallery updates, and variant-aware cart
-  identity. Product payloads and variant image endpoints are ready.
+  identity. Product payloads and variant image endpoints are ready. Implemented;
+  deployment and live verification remain.
 - [ ] **SD-01 / SD-02 - Seller earnings and payouts.** Replace the current
   unavailable-state page with earnings summary/history, payout history, and
   withdrawal flow using the live seller endpoints. Implemented; deployment and
@@ -298,4 +299,9 @@ light/dark and responsive QA.
   summary (`GET /api/seller/earnings/summary`), paginated earnings and payout
   histories (`GET /api/seller/earnings`, `GET /api/seller/payouts`), and
   withdrawal submission (`POST /api/seller/payouts`) with unit tests.
+- **INV-02 / INV-03**: Added `useVariantsApi` and `variants.ts`, buyer variant
+  selection with swatch/price/stock/gallery updates and `variant_id` cart
+  submission across product details, guest cart, and checkout, and a seller
+  variant CRUD + variant image manager at
+  `selling/products/[slug]/variants.vue`.
 - These items remain unchecked until deployment and live verification.
