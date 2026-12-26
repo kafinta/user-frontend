@@ -1,6 +1,7 @@
 import { ref, computed } from 'vue';
-import { useAuthStore } from '~/stores/auth';
-import { useCustomFetch } from '~/composables/useCustomFetch';
+import { useAuthStore } from '../stores/auth';
+import { useCustomFetch } from './useCustomFetch';
+import { normalizeKycState, type KycStatus } from '../utils/kyc';
 
 // Updated types for new onboarding system
 export interface OnboardingStep {
@@ -8,6 +9,9 @@ export interface OnboardingStep {
   name: string
   completed: boolean
   required: boolean
+  status?: string
+  rejection_reason?: string | null
+  seller_id?: number | string
   completion_date?: string | null
 }
 
@@ -18,6 +22,8 @@ export interface OnboardingProgress {
   missing_required_steps: string[]
   completed_steps: string[]
   next_recommended_step?: string
+  seller_id?: number | string
+  seller?: { id?: number | string }
   completion_summary: {
     required_completed: number
     required_total: number
@@ -71,8 +77,17 @@ export const useOnboarding = () => {
     return progress.value?.completed_steps.includes('profile_completion') || false;
   });
 
+  const kycState = computed(() => {
+    const userSellerId = (auth.user as any)?.seller?.id ?? (auth.user as any)?.seller_id ?? null;
+    return normalizeKycState(progress.value, userSellerId);
+  });
+
+  const kycStatus = computed<KycStatus>(() => kycState.value.status);
+  const kycRejectionReason = computed<string | null>(() => kycState.value.rejectionReason);
+  const sellerId = computed<string | number | null>(() => kycState.value.sellerId);
+
   const kycVerified = computed(() => {
-    return progress.value?.completed_steps.includes('kyc_verification') || false;
+    return kycState.value.status === 'approved';
   });
 
   const agreementAccepted = computed(() => {
@@ -157,9 +172,9 @@ export const useOnboarding = () => {
   });
 
   // Fetch seller progress (simplified - mainly for shared state)
-  const fetchProgress = async () => {
-    // Return cached progress if already loaded
-    if (progress.value) {
+  const fetchProgress = async (force = false) => {
+    // Return cached progress if already loaded unless a fresh read was requested
+    if (!force && progress.value) {
       return { status: 'success', data: progress.value };
     }
 
@@ -203,6 +218,10 @@ export const useOnboarding = () => {
     phoneVerified,
     profileCreated,
     kycVerified,
+    kycState,
+    kycStatus,
+    kycRejectionReason,
+    sellerId,
     agreementAccepted,
     paymentInfoUpdated,
 

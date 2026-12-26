@@ -83,14 +83,29 @@
           :key="step.id"
           class="p-4 bg-white rounded-lg border border-green-200"
         >
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center justify-between gap-2 mb-2">
             <UiTypographyH3 class="text-accent-700">{{ step.name }}</UiTypographyH3>
-            <UiIcon v-if="step.completed" name="circle-check" size="md" class="text-green-600" />
+            <UiBadge
+              v-if="step.id === 'kyc_verification'"
+              :severity="getKycBadgeSeverity(step)"
+              size="small"
+            >
+              {{ getKycBadgeLabel(step) }}
+            </UiBadge>
+            <UiIcon v-else-if="step.completed" name="circle-check" size="md" class="text-green-600" />
             <span v-else class="bg-accent-400 w-5 h-5 rounded-full"></span>
           </div>
 
           <!-- Benefit description -->
           <UiTypographyP class="text-sm text-accent-600 mb-2 h-[3lh]">{{ step.benefit }}</UiTypographyP>
+
+          <!-- Rejection reason for rejected KYC -->
+          <p
+            v-if="step.id === 'kyc_verification' && getKycStepStatus(step) === 'rejected' && (step.rejection_reason || kycRejectionReason)"
+            class="mb-3 rounded-md border border-status-danger/30 bg-status-danger/10 p-2 text-xs text-status-danger"
+          >
+            Rejected: {{ step.rejection_reason || kycRejectionReason }}
+          </p>
 
           <!-- Estimated time -->
           <UiTypographyP class="text-xs text-accent-500 mb-3">
@@ -101,7 +116,25 @@
           </UiTypographyP>
 
           <UiButton
-            v-if="!step.completed"
+            v-if="step.id === 'kyc_verification' && getKycStepStatus(step) === 'approved'"
+            variant="primary"
+            size="sm"
+            class="w-full"
+            disabled
+          >
+            Verified
+          </UiButton>
+          <UiButton
+            v-else-if="step.id === 'kyc_verification'"
+            :variant="getKycStepStatus(step) === 'pending' ? 'outline' : 'primary'"
+            size="sm"
+            class="w-full"
+            :to="getOptionalStepUrl(step.id)"
+          >
+            {{ getKycActionLabel(step) }}
+          </UiButton>
+          <UiButton
+            v-else-if="!step.completed"
             variant="primary"
             size="sm"
             class="w-full"
@@ -174,6 +207,7 @@ const completionSummary = computed(() => onboarding.completionSummary.value);
 const missingRequiredSteps = computed(() => onboarding.missingRequiredSteps.value);
 const requiredSteps = computed(() => onboarding.requiredSteps.value);
 const optionalSteps = computed(() => onboarding.optionalSteps.value);
+const kycRejectionReason = computed(() => onboarding.kycRejectionReason.value);
 
 // Initialize auth and fetch progress
 onMounted(async () => {
@@ -185,7 +219,7 @@ onMounted(async () => {
     // Fetch seller progress from the API
     isLoading.value = true;
     try {
-      await onboarding.fetchProgress();
+      await onboarding.fetchProgress(true);
     } catch (error) {
       // Silently fail - fallback data will be used
       // This can happen if the backend doesn't allow non-sellers to access the endpoint
@@ -268,6 +302,50 @@ function getOptionalCompletedButtonText(stepId) {
   };
 
   return textMap[stepId] || 'Completed';
+}
+
+function getKycStepStatus(step) {
+  if (step?.status === 'pending' || step?.status === 'approved' || step?.status === 'rejected' || step?.status === 'none') {
+    return step.status;
+  }
+  return step?.completed ? 'approved' : onboarding.kycStatus.value;
+}
+
+function getKycBadgeSeverity(step) {
+  switch (getKycStepStatus(step)) {
+    case 'approved':
+      return 'success';
+    case 'rejected':
+      return 'danger';
+    case 'pending':
+      return 'warning';
+    default:
+      return 'secondary';
+  }
+}
+
+function getKycBadgeLabel(step) {
+  switch (getKycStepStatus(step)) {
+    case 'approved':
+      return 'Approved';
+    case 'rejected':
+      return 'Rejected';
+    case 'pending':
+      return 'Under Review';
+    default:
+      return 'Optional';
+  }
+}
+
+function getKycActionLabel(step) {
+  switch (getKycStepStatus(step)) {
+    case 'pending':
+      return 'View Status';
+    case 'rejected':
+      return 'Resubmit KYC';
+    default:
+      return 'Verify Identity';
+  }
 }
 
 
