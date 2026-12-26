@@ -64,7 +64,8 @@ changes are required for `CAT-01`, `CAT-02`, `ONB-03`, `A-05`, or `ONB-05`.
   identity. Product payloads and variant image endpoints are ready.
 - [ ] **SD-01 / SD-02 - Seller earnings and payouts.** Replace the current
   unavailable-state page with earnings summary/history, payout history, and
-  withdrawal flow using the live seller endpoints.
+  withdrawal flow using the live seller endpoints. Implemented; deployment and
+  live verification remain.
 - [x] **SD-05 - Seller dashboard metrics.** Use `/products/my-stats` and
   `/inventory/summary` for supported KPIs.
 - [ ] **A-02 - Account settings.** Profile details, profile-picture upload,
@@ -293,4 +294,8 @@ light/dark and responsive QA.
   and `selling/onboarding/kyc.vue` to handle `none | pending | approved | rejected`
   KYC states, show `rejection_reason` with resubmission, and preview private KYC
   documents via authenticated `GET /api/sellers/{seller}/document`.
+- **SD-01 / SD-02**: Replaced `selling/earnings/index.vue` with live earnings
+  summary (`GET /api/seller/earnings/summary`), paginated earnings and payout
+  histories (`GET /api/seller/earnings`, `GET /api/seller/payouts`), and
+  withdrawal submission (`POST /api/seller/payouts`) with unit tests.
 - These items remain unchecked until deployment and live verification.
