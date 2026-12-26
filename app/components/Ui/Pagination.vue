@@ -1,10 +1,11 @@
 <template>
-  <nav class="flex justify-center items-center gap-1 select-none" aria-label="Pagination">
+  <nav class="flex flex-wrap justify-center items-center gap-1 select-none" aria-label="Pagination">
     <!-- Prev Page -->
     <button
+      type="button"
       :class="[
-        'w-10 h-10 min-w-10 min-h-10 max-w-10 max-h-10 p-0 m-0 text-base rounded-md border border-accent-200 transition-colors duration-200 flex items-center justify-center',
-        (isFirstPage || disabled) ? 'opacity-50 cursor-not-allowed bg-accent-100 text-accent-400' : 'text-secondary bg-white hover:bg-primary hover:text-white focus-visible:bg-primary focus-visible:text-white focus:outline-none'
+        'w-10 h-10 min-w-10 min-h-10 max-w-10 max-h-10 p-0 m-0 text-sm rounded-ui border border-ui-border transition-colors duration-fast flex items-center justify-center',
+        (isFirstPage || disabled) ? 'opacity-50 cursor-not-allowed bg-surface-muted text-content-muted' : 'text-content bg-surface hover:border-brand hover:bg-brand hover:text-brand-foreground focus-visible:bg-brand focus-visible:text-brand-foreground focus:outline-none'
       ]"
       :disabled="isFirstPage || disabled"
       @click="goToPage(currentPageNum - 1)"
@@ -15,13 +16,14 @@
 
     <!-- Page Numbers with Ellipsis -->
     <template v-for="page in pagesToShow" :key="page.key">
-      <span v-if="page.ellipsis" class="px-2 text-accent-400">…</span>
+      <span v-if="page.ellipsis" class="px-2 text-content-muted">…</span>
       <button
         v-else-if="typeof page.num === 'number'"
+        type="button"
         :class="[
-          'w-10 h-10 min-w-10 min-h-10 max-w-10 max-h-10 p-0 m-0 text-base rounded-md border border-accent-200 transition-colors duration-200 flex items-center justify-center',
-          page.num === currentPageNum ? 'bg-secondary text-white' : 'text-secondary bg-white hover:bg-primary hover:text-white',
-          (page.num === currentPageNum || disabled) ? 'opacity-50 cursor-not-allowed' : 'focus-visible:bg-primary focus-visible:text-white focus:outline-none'
+          'w-10 h-10 min-w-10 min-h-10 max-w-10 max-h-10 p-0 m-0 text-sm font-medium rounded-ui border border-ui-border transition-colors duration-fast flex items-center justify-center',
+          page.num === currentPageNum ? 'border-brand bg-brand text-brand-foreground' : 'text-content bg-surface hover:border-brand hover:bg-brand hover:text-brand-foreground',
+          (page.num === currentPageNum || disabled) ? 'cursor-not-allowed' : 'focus-visible:bg-brand focus-visible:text-brand-foreground focus:outline-none'
         ]"
         :disabled="page.num === currentPageNum || disabled"
         @click="goToPage(page.num!)"
@@ -34,9 +36,10 @@
 
     <!-- Next Page -->
     <button
+      type="button"
       :class="[
-        'w-10 h-10 min-w-10 min-h-10 max-w-10 max-h-10 p-0 m-0 text-base rounded-md border border-accent-200 transition-colors duration-200 flex items-center justify-center',
-        (isLastPage || disabled) ? 'opacity-50 cursor-not-allowed bg-accent-100 text-accent-400' : 'text-secondary bg-white hover:bg-primary hover:text-white focus-visible:bg-primary focus-visible:text-white focus:outline-none'
+        'w-10 h-10 min-w-10 min-h-10 max-w-10 max-h-10 p-0 m-0 text-sm rounded-ui border border-ui-border transition-colors duration-fast flex items-center justify-center',
+        (isLastPage || disabled) ? 'opacity-50 cursor-not-allowed bg-surface-muted text-content-muted' : 'text-content bg-surface hover:border-brand hover:bg-brand hover:text-brand-foreground focus-visible:bg-brand focus-visible:text-brand-foreground focus:outline-none'
       ]"
       :disabled="isLastPage || disabled"
       @click="goToPage(currentPageNum + 1)"

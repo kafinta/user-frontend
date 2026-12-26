@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useOrdersApi, type Order } from '~/composables/useOrdersApi'
+import type { OrdersPagination } from '~/utils/orders'
 import { useAppToast } from '~/utils/toastify'
 
 definePageMeta({
@@ -17,22 +18,20 @@ useHead({
   ]
 })
 
+const PER_PAGE = 15
+
 const toast = useAppToast()
-const { getSellerOrders, updateSellerOrderStatus } = useOrdersApi()
-const filters = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'] as const
+const { getSellerOrdersPage, updateSellerOrderStatus } = useOrdersApi()
+const filters = ['all', 'pending', 'processing', 'shipped', 'delivered', 'cancelled'] as const
 const statusOptions = ['processing', 'shipped', 'delivered', 'cancelled'] as const
 
-const activeFilter = ref<string>('pending')
+const activeFilter = ref<string>('all')
+const currentPage = ref(1)
 const orders = ref<Order[]>([])
+const pagination = ref<OrdersPagination | null>(null)
 const isLoading = ref(true)
 const error = ref('')
 const updatingOrderId = ref<string | number | null>(null)
-
-const filteredOrders = computed(() => orders.value.filter(order => order.status === activeFilter.value))
-
-function countByStatus(status: string): number {
-  return orders.value.filter(order => order.status === status).length
-}
 
 function formatPrice(price: number | string | undefined): string {
   return new Intl.NumberFormat('en-NG').format(Number(price) || 0)
@@ -58,6 +57,40 @@ function statusSeverity(status: string): 'success' | 'danger' | 'warning' | 'inf
   }
 }
 
+async function loadOrders(page = currentPage.value) {
+  isLoading.value = true
+  error.value = ''
+  try {
+    const result = await getSellerOrdersPage({
+      page,
+      per_page: PER_PAGE,
+      status: activeFilter.value === 'all' ? undefined : activeFilter.value
+    })
+    orders.value = result.orders
+    pagination.value = result.pagination
+    currentPage.value = result.pagination?.current_page ?? page
+  } catch (err: any) {
+    orders.value = []
+    pagination.value = null
+    error.value = err?.data?.message || err?.message || 'Unable to load orders.'
+  } finally {
+    isLoading.value = false
+  }
+}
+
+async function selectFilter(filter: string) {
+  if (activeFilter.value === filter) return
+  activeFilter.value = filter
+  await loadOrders(1)
+}
+
+async function onPageChanged(page: number) {
+  await loadOrders(page)
+  if (import.meta.client) {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+}
+
 async function updateStatus(order: Order, nextStatus: string, selectEl?: HTMLSelectElement | null) {
   if (!nextStatus || nextStatus === order.status) return
 
@@ -69,6 +102,9 @@ async function updateStatus(order: Order, nextStatus: string, selectEl?: HTMLSel
     const serverStatus = response?.data?.order?.status || response?.data?.status || nextStatus
     order.status = serverStatus
     toast.success('Order status updated')
+    if (activeFilter.value !== 'all' && serverStatus !== activeFilter.value) {
+      await loadOrders(currentPage.value)
+    }
   } catch (err: any) {
     if (selectEl) {
       selectEl.value = previousStatus
@@ -81,19 +117,9 @@ async function updateStatus(order: Order, nextStatus: string, selectEl?: HTMLSel
   }
 }
 
-async function loadOrders() {
-  isLoading.value = true
-  error.value = ''
-  try {
-    orders.value = await getSellerOrders()
-  } catch (err: any) {
-    error.value = err?.data?.message || err?.message || 'Unable to load orders.'
-  } finally {
-    isLoading.value = false
-  }
-}
-
-onMounted(loadOrders)
+onMounted(() => {
+  loadOrders(1)
+})
 </script>
 
 <template>
@@ -110,7 +136,7 @@ onMounted(loadOrders)
         type="button"
         role="tab"
         :aria-selected="activeFilter === filter"
-        @click="activeFilter = filter"
+        @click="selectFilter(filter)"
         :class="activeFilter === filter
           ? 'bg-brand text-brand-foreground font-medium'
           : 'text-content-muted hover:bg-surface-muted hover:text-content'"
@@ -118,10 +144,10 @@ onMounted(loadOrders)
       >
         <span>{{ filter }}</span>
         <span
-          class="rounded-full px-1.5 py-0.5 text-xs leading-none"
-          :class="activeFilter === filter ? 'bg-brand-foreground/15 text-brand-foreground' : 'bg-surface-muted text-content-muted'"
+          v-if="activeFilter === filter && pagination"
+          class="rounded-full bg-brand-foreground/15 px-1.5 py-0.5 text-xs leading-none text-brand-foreground"
         >
-          {{ countByStatus(filter) }}
+          {{ pagination.total }}
         </span>
       </button>
     </div>
@@ -133,7 +159,7 @@ onMounted(loadOrders)
         title="Unable to load orders"
         :description="error"
         action-label="Try again"
-        @action="loadOrders"
+        @action="loadOrders(currentPage)"
       />
     </div>
 
@@ -147,64 +173,83 @@ onMounted(loadOrders)
     </div>
 
     <!-- Orders Grid -->
-    <ul v-else-if="filteredOrders.length" class="grid w-full grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-      <li
-        v-for="order in filteredOrders"
-        :key="order.id"
-        class="flex flex-col justify-between gap-4 rounded-ui border border-ui-border bg-surface p-5"
-      >
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <p class="truncate text-base font-semibold text-content">
-              Order #{{ order.order_number || order.id }}
-            </p>
-            <p class="mt-0.5 text-xs text-content-muted">{{ formatDate(order.created_at) }}</p>
+    <template v-else-if="orders.length">
+      <ul class="grid w-full grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <li
+          v-for="order in orders"
+          :key="order.id"
+          class="flex flex-col justify-between gap-4 rounded-ui border border-ui-border bg-surface p-5"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="truncate text-base font-semibold text-content">
+                Order #{{ order.order_number || order.id }}
+              </p>
+              <p class="mt-0.5 text-xs text-content-muted">{{ formatDate(order.created_at) }}</p>
+            </div>
+            <UiBadge :severity="statusSeverity(order.status)" size="normal" class="shrink-0 capitalize">
+              {{ order.status }}
+            </UiBadge>
           </div>
-          <UiBadge :severity="statusSeverity(order.status)" size="normal" class="shrink-0 capitalize">
-            {{ order.status }}
-          </UiBadge>
-        </div>
 
-        <dl class="grid grid-cols-2 gap-4 border-y border-ui-border py-3 text-sm">
-          <div>
-            <dt class="text-xs text-content-muted">Items</dt>
-            <dd class="mt-0.5 font-medium text-content">{{ order.items?.length || 0 }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-content-muted">Your total</dt>
-            <dd class="mt-0.5 font-semibold text-content">₦{{ formatPrice(order.seller_subtotal ?? order.total ?? 0) }}</dd>
-          </div>
-        </dl>
+          <dl class="grid grid-cols-2 gap-4 border-y border-ui-border py-3 text-sm">
+            <div>
+              <dt class="text-xs text-content-muted">Items</dt>
+              <dd class="mt-0.5 font-medium text-content">{{ order.items?.length || 0 }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-content-muted">Your total</dt>
+              <dd class="mt-0.5 font-semibold text-content">₦{{ formatPrice(order.seller_subtotal ?? order.total ?? 0) }}</dd>
+            </div>
+          </dl>
 
-        <div>
-          <label :for="`status-${order.id}`" class="mb-1.5 block text-xs font-medium text-content-muted">
-            Update Status
-          </label>
-          <select
-            :id="`status-${order.id}`"
-            :value="order.status"
-            :disabled="updatingOrderId === order.id"
-            @change="updateStatus(order, ($event.target as HTMLSelectElement).value, $event.target as HTMLSelectElement)"
-            class="min-h-10 w-full rounded-ui border border-ui-border bg-surface px-3 py-2 text-sm capitalize text-content outline-none transition-colors duration-fast hover:border-ui-border-strong focus:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <option v-if="order.status === 'pending'" value="pending" disabled>
-              pending
-            </option>
-            <option v-for="statusOption in statusOptions" :key="statusOption" :value="statusOption">
-              {{ statusOption }}
-            </option>
-          </select>
-        </div>
-      </li>
-    </ul>
+          <div>
+            <label :for="`status-${order.id}`" class="mb-1.5 block text-xs font-medium text-content-muted">
+              Update Status
+            </label>
+            <select
+              :id="`status-${order.id}`"
+              :value="order.status"
+              :disabled="updatingOrderId === order.id"
+              @change="updateStatus(order, ($event.target as HTMLSelectElement).value, $event.target as HTMLSelectElement)"
+              class="min-h-10 w-full rounded-ui border border-ui-border bg-surface px-3 py-2 text-sm capitalize text-content outline-none transition-colors duration-fast hover:border-ui-border-strong focus:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <option v-if="order.status === 'pending'" value="pending" disabled>
+                pending
+              </option>
+              <option v-for="statusOption in statusOptions" :key="statusOption" :value="statusOption">
+                {{ statusOption }}
+              </option>
+            </select>
+          </div>
+        </li>
+      </ul>
+
+      <div v-if="pagination && pagination.last_page > 1" class="mt-8 flex flex-col items-center justify-between gap-4 border-t border-ui-border pt-6 sm:flex-row">
+        <p class="text-xs text-content-muted">
+          Page {{ pagination.current_page }} of {{ pagination.last_page }} ({{ pagination.total }} {{ pagination.total === 1 ? 'order' : 'orders' }})
+        </p>
+        <UiPagination
+          :current-page="pagination.current_page"
+          :total-pages="pagination.last_page"
+          :disabled="isLoading"
+          @page-changed="onPageChanged"
+        />
+      </div>
+    </template>
 
     <!-- Empty State -->
     <div v-else class="flex flex-col items-center justify-center rounded-ui border border-ui-border bg-surface px-6 py-14 text-center">
       <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-surface-muted text-content-muted">
         <UiIcon name="orders" size="md" />
       </div>
-      <p class="text-base font-medium text-content">No {{ activeFilter }} orders</p>
-      <p class="mt-1 text-sm text-content-muted">Orders with this status will appear here.</p>
+      <p class="text-base font-medium text-content">
+        {{ activeFilter === 'all' ? 'No orders yet' : `No ${activeFilter} orders` }}
+      </p>
+      <p class="mt-1 text-sm text-content-muted">Orders matching this filter will appear here.</p>
+      <UiButton v-if="activeFilter !== 'all'" variant="outline" size="sm" class="mt-4" @click="selectFilter('all')">
+        View all orders
+      </UiButton>
     </div>
   </LayoutsDashboard>
 </template>
