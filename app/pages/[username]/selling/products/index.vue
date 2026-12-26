@@ -588,6 +588,13 @@ function getProductActions(product) {
       icon: 'edit',
       action: () => editProduct(product),
     },
+    {
+      label: 'Variants',
+      icon: 'layers',
+      action: () => router.push({
+        path: `/${route.params.username}/selling/products/${productSlug}/variants`
+      }),
+    },
   ]
 
   if (product.status === 'active') {

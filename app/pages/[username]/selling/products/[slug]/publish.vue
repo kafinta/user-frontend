@@ -68,6 +68,27 @@
             </div>
           </div>
 
+          <!-- Variants summary -->
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-ui border border-ui-border bg-surface p-4">
+            <div>
+              <p class="text-sm font-medium text-content">
+                Product Variants ({{ Array.isArray(product.variants) ? product.variants.length : 0 }})
+              </p>
+              <p class="text-xs text-content-muted">
+                Optional finish, color, or size options with separate stock and pricing.
+              </p>
+            </div>
+            <UiButton
+              type="button"
+              variant="outline"
+              size="sm"
+              :to="`/${route.params.username}/selling/products/${productSlug}/variants`"
+            >
+              <UiIcon name="layers" size="xs" />
+              Manage Variants
+            </UiButton>
+          </div>
+
           <!-- Specifications -->
           <div v-if="product.attributes && product.attributes.length" class="w-full">
             <UiTypographyH3 class="mb-2">Specifications</UiTypographyH3>

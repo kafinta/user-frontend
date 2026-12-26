@@ -113,15 +113,25 @@
         />
 
         <!-- Submit Button -->
-        <UiButton
-          type="submit"
-          class="col-span-2 w-full"
-          :loading="isLoading"
-          loading-text="Saving..."
-          :disabled="isLoading"
-        >
-          Save &amp; Continue
-        </UiButton>
+        <div class="col-span-2 grid gap-3 sm:grid-cols-[1fr_auto]">
+          <UiButton
+            type="submit"
+            class="w-full"
+            :loading="isLoading"
+            loading-text="Saving..."
+            :disabled="isLoading"
+          >
+            Save &amp; Continue
+          </UiButton>
+          <UiButton
+            type="button"
+            variant="outline"
+            :to="`/${route.params.username}/selling/products/${productSlug}/variants`"
+          >
+            <UiIcon name="layers" size="sm" />
+            Manage Variants
+          </UiButton>
+        </div>
       </form>
     </div>
   </LayoutsDashboard>
