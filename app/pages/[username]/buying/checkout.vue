@@ -107,7 +107,9 @@
           <UiTypographyH3 class="mb-5">Order summary</UiTypographyH3>
           <div class="space-y-3 border-b border-ui-border pb-5 text-sm">
             <div v-for="item in cartStore.items" :key="item.id" class="flex justify-between gap-4">
-              <span class="min-w-0 text-content-muted">{{ item.product.name }} × {{ item.quantity }}</span>
+              <span class="min-w-0 text-content-muted">
+                {{ item.product.name }}<template v-if="item.variant?.name"> ({{ item.variant.name }})</template> × {{ item.quantity }}
+              </span>
             </div>
           </div>
           <div v-if="selectedShippingMethod" class="flex items-center justify-between border-b border-ui-border py-3 text-xs text-content-muted">

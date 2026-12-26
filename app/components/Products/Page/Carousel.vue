@@ -62,7 +62,7 @@
   </div>
 </template>
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { Splide, SplideSlide } from '@splidejs/vue-splide';
 import '@splidejs/vue-splide/css';
 import UiSkeleton from '~/components/Ui/Skeleton/Index.vue';
@@ -70,6 +70,10 @@ import { resolveBackendAssetUrl } from '~/utils/assetUrl';
 
 const props = defineProps({
   product: Object,
+  selectedVariant: {
+    type: Object,
+    default: null
+  },
   isLoading: Boolean
 });
 
@@ -82,15 +86,21 @@ function resolveImageUrl(img) {
   return resolveBackendAssetUrl(raw, runtimeConfig.public.base_url);
 }
 
-const hasImages = computed(() => {
-  return props.product?.images && props.product.images.length > 0;
-});
-
 const images = computed(() => {
-  if (hasImages.value) {
+  if (Array.isArray(props.selectedVariant?.images) && props.selectedVariant.images.length > 0) {
+    return props.selectedVariant.images;
+  }
+  if (Array.isArray(props.product?.images) && props.product.images.length > 0) {
     return props.product.images;
   }
   return [];
+});
+
+const hasImages = computed(() => images.value.length > 0);
+
+watch(() => props.selectedVariant?.id, () => {
+  currentSlide.value = 0;
+  mainSplide.value?.go(0);
 });
 
 const carouselOptions = {

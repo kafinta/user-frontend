@@ -56,13 +56,51 @@
       </div>
 
       <section class="mt-6 rounded-ui border border-ui-border bg-surface p-4 sm:p-5" aria-label="Purchase options">
+        <!-- Variant Selector -->
+        <div v-if="variants.length > 0" class="mb-5 border-b border-ui-border pb-5">
+          <div class="mb-2.5 flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wide text-content-muted">Options</span>
+            <span v-if="activeVariant" class="text-xs font-medium text-content">
+              {{ activeVariant.name }}
+            </span>
+          </div>
+          <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Product options">
+            <button
+              v-for="variant in variants"
+              :key="variant.id"
+              type="button"
+              role="radio"
+              :aria-checked="activeVariant?.id === variant.id"
+              :class="[
+                'inline-flex items-center gap-2 rounded-ui-sm border px-3 py-2 text-left text-xs transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
+                activeVariant?.id === variant.id
+                  ? 'border-brand bg-brand/10 text-content ring-1 ring-brand'
+                  : 'border-ui-border bg-surface text-content hover:border-ui-border-strong',
+                !isVariantPurchasable(variant) ? 'opacity-60' : ''
+              ]"
+              @click="selectVariant(variant.id)"
+            >
+              <span
+                v-if="getVariantSwatchHex(variant)"
+                class="h-3.5 w-3.5 shrink-0 rounded-full border border-ui-border"
+                :style="{ backgroundColor: getVariantSwatchHex(variant) }"
+              />
+              <span class="font-medium">{{ variant.name }}</span>
+              <span class="text-content-muted">₦{{ formatPrice(variant.price) }}</span>
+              <span v-if="!isVariantPurchasable(variant)" class="text-[11px] text-status-danger">
+                Out of stock
+              </span>
+            </button>
+          </div>
+        </div>
+
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
             <p class="text-2xl font-semibold text-content sm:text-3xl">
-              ₦{{ formatPrice(product.price) }}
+              ₦{{ formatPrice(displayPrice) }}
             </p>
             <p v-if="hasDiscount" class="text-sm text-content-muted line-through">
-              ₦{{ formatPrice(product.previous_price) }}
+              ₦{{ formatPrice(previousPrice) }}
             </p>
           </div>
           <UiBadge v-if="hasDiscount" severity="danger" size="normal">Sale</UiBadge>
@@ -74,7 +112,7 @@
           role="status"
         >
           {{ availabilityLabel }}
-          <span v-if="canPurchase && product.manage_stock && maxQuantity > 5" class="text-content-muted">
+          <span v-if="canPurchase && effectiveManageStock && maxQuantity > 5" class="text-content-muted">
             · {{ maxQuantity }} available
           </span>
         </p>
@@ -88,7 +126,7 @@
           />
           <FormButton
             :loading="isAddingToCart"
-            :disabled="!canPurchase"
+            :disabled="!canPurchase || (variants.length > 0 && !activeVariant)"
             loading-text="Adding to cart..."
             size="lg"
             class="w-full"
@@ -105,12 +143,24 @@
 import { ref, computed, watch } from 'vue'
 import { useCartApi } from '~/composables/useCartApi'
 import { useAppToast } from '~/utils/toastify'
+import {
+  getVariantMaxQuantity,
+  isVariantPurchasable,
+  normalizeVariant,
+  normalizeVariantsList
+} from '~/utils/variants'
 import ProductsReviewStars from '~/components/Products/Review/Stars.vue'
 
 const props = defineProps({
   product: Object,
+  selectedVariant: {
+    type: Object,
+    default: null
+  },
   isLoading: Boolean
 });
+
+const emit = defineEmits(['select-variant'])
 
 const { addToCart } = useCartApi()
 const toast = useAppToast()
@@ -142,43 +192,80 @@ const visibleLocations = computed(() => locations.value.slice(0, 3))
 const extraLocationsCount = computed(() => Math.max(0, locations.value.length - visibleLocations.value.length))
 const allLocationNames = computed(() => locations.value.map(location => location.name).join(', '))
 const extraLocationNames = computed(() => locations.value.slice(3).map(location => location.name).join(', '))
+const variants = computed(() => normalizeVariantsList(props.product?.variants || []))
+const activeVariant = computed(() => {
+  if (props.selectedVariant) {
+    return normalizeVariant(props.selectedVariant) || props.selectedVariant
+  }
+  return variants.value[0] || null
+})
+
+function selectVariant(variantId) {
+  emit('select-variant', variantId)
+}
+
+function getVariantSwatchHex(variant) {
+  const attrWithHex = (variant?.attributes || []).find(attr => attr?.value?.representation?.hex)
+  return attrWithHex?.value?.representation?.hex || null
+}
+
 const currentPrice = computed(() => {
-  const value = Number(props.product?.price)
+  const sourcePrice = activeVariant.value ? activeVariant.value.price : props.product?.price
+  const value = Number(sourcePrice)
   return Number.isFinite(value) ? value : 0
 })
+const displayPrice = computed(() => currentPrice.value)
 const previousPrice = computed(() => {
+  if (activeVariant.value) {
+    const value = Number(activeVariant.value.previous_price)
+    return Number.isFinite(value) ? value : 0
+  }
   const value = Number(props.product?.previous_price)
   return Number.isFinite(value) ? value : 0
 })
 const hasDiscount = computed(() => previousPrice.value > currentPrice.value)
+const effectiveManageStock = computed(() => {
+  if (activeVariant.value) return Boolean(activeVariant.value.manage_stock)
+  return Boolean(props.product?.manage_stock)
+})
 const maxQuantity = computed(() => {
+  if (activeVariant.value) {
+    return getVariantMaxQuantity(activeVariant.value)
+  }
   if (!props.product?.manage_stock) return null
   const stock = Number(props.product.stock_quantity)
   return Number.isFinite(stock) ? Math.max(0, Math.floor(stock)) : 0
 })
-const isUnavailable = computed(() =>
-  props.product?.is_available === false ||
-  ['unavailable', 'out_of_stock'].includes(props.product?.stock_status) ||
-  (props.product?.manage_stock && maxQuantity.value === 0) ||
-  (props.product?.status && props.product.status !== 'active')
-)
+const isUnavailable = computed(() => {
+  if (props.product?.status && props.product.status !== 'active') return true
+  if (activeVariant.value) {
+    return !isVariantPurchasable(activeVariant.value)
+  }
+  return (
+    props.product?.is_available === false ||
+    ['unavailable', 'out_of_stock'].includes(props.product?.stock_status) ||
+    (props.product?.manage_stock && maxQuantity.value === 0)
+  )
+})
 const canPurchase = computed(() => !isUnavailable.value)
 const availabilityLabel = computed(() => {
   if (
     (props.product?.status && props.product.status !== 'active') ||
     props.product?.is_available === false ||
-    props.product?.stock_status === 'unavailable'
+    props.product?.stock_status === 'unavailable' ||
+    activeVariant.value?.is_available === false ||
+    activeVariant.value?.stock_status === 'unavailable'
   ) {
     return 'This product is currently unavailable'
   }
   if (isUnavailable.value) return 'Out of stock'
-  if (!props.product?.manage_stock) return 'Available'
+  if (!effectiveManageStock.value) return 'Available'
   if (maxQuantity.value <= 5) return `Only ${maxQuantity.value} left in stock`
   return 'In stock'
 })
 const availabilityClass = computed(() => {
   if (!canPurchase.value) return 'text-status-danger'
-  if (props.product?.manage_stock && maxQuantity.value <= 5) return 'text-status-warning'
+  if (effectiveManageStock.value && maxQuantity.value !== null && maxQuantity.value <= 5) return 'text-status-warning'
   return 'text-status-success'
 })
 const reviewLinkLabel = computed(() => {
@@ -251,6 +338,10 @@ async function handleAddToCart() {
     return
   }
   if (!canPurchase.value) return
+  if (variants.value.length > 0 && !activeVariant.value) {
+    toast.error('Please select a product option first')
+    return
+  }
   if (maxQuantity.value !== null) {
     quantity.value = Math.min(quantity.value, maxQuantity.value)
   }
@@ -258,7 +349,13 @@ async function handleAddToCart() {
   isAddingToCart.value = true
   const startedAt = Date.now()
   try {
-    await addToCart(props.product.id, quantity.value, undefined, props.product)
+    const cartProductSnapshot = activeVariant.value
+      ? {
+          ...props.product,
+          _selectedVariant: activeVariant.value
+        }
+      : props.product
+    await addToCart(props.product.id, quantity.value, activeVariant.value?.id, cartProductSnapshot)
     quantity.value = 1
   } catch (error) {
     console.error('Error adding to cart:', error)

@@ -28,8 +28,11 @@
         >
           {{ item.product.name }}
         </NuxtLink>
+        <p v-if="item.variant?.name" class="mt-1 text-xs text-content-muted">
+          Option: {{ item.variant.name }}
+        </p>
         <div class="text-brand font-semibold mt-2 text-sm sm:text-base">
-          ₦{{ formatPrice(item.product.price) }}
+          ₦{{ formatPrice(item.price ?? item.variant?.price ?? item.product.price) }}
         </div>
         <p v-if="availabilityMessage" class="mt-2 text-xs" :class="isUnavailable ? 'text-status-danger' : 'text-content-muted'" :role="isUnavailable ? 'alert' : 'status'">
           {{ availabilityMessage }}
@@ -121,6 +124,11 @@ const availabilityMessage = computed(() => {
 })
 
 const productImage = computed(() => {
+  const variantImages = props.item.variant?.images
+  if (Array.isArray(variantImages) && variantImages.length > 0) {
+    const image = variantImages[0]
+    return resolveBackendAssetUrl(image.path || image.url, runtimeConfig.public.base_url)
+  }
   if (props.item.product.images && props.item.product.images.length > 0) {
     const image = props.item.product.images[0]
     return resolveBackendAssetUrl(image.path || image.url, runtimeConfig.public.base_url)

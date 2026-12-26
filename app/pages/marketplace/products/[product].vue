@@ -3,10 +3,15 @@
     <Container :addTopBottomPadding="false" class="py-8 sm:py-10">
       <div v-if="isLoading || product" class="relative mb-10 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10">
         <div class="min-w-0">
-          <ProductsPageCarousel :product="product" :isLoading="isLoading" class="relative lg:sticky lg:top-24" />
+          <ProductsPageCarousel :product="product" :selectedVariant="selectedVariant" :isLoading="isLoading" class="relative lg:sticky lg:top-24" />
         </div>
         <div class="min-w-0">
-          <ProductsPageDetails :product="product" :isLoading="isLoading" />
+          <ProductsPageDetails
+            :product="product"
+            :selectedVariant="selectedVariant"
+            :isLoading="isLoading"
+            @select-variant="selectedVariantId = $event"
+          />
         </div>
       </div>
 
@@ -65,10 +70,12 @@
   </LayoutsMarketplace>
 </template>
 <script setup>
-import { ref, onMounted, watch } from 'vue';
+import { computed, ref, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useProductsApi } from '~/composables/useProductsApi';
+import { useVariantsApi } from '~/composables/useVariantsApi';
 import { useAuthStore } from '~/stores/auth';
+import { normalizeVariantsList, pickDefaultVariant } from '~/utils/variants';
 
 const productSections = [
   { id: 'product-description', label: 'Description' },
@@ -79,13 +86,27 @@ const productSections = [
 const product = ref(null);
 const attributes = ref([]);
 const reviews = ref([]);
+const fetchedVariants = ref(null);
+const selectedVariantId = ref(null);
 const isLoading = ref(true);
 const error = ref('');
 
 const route = useRoute();
 const router = useRouter();
 const { getProductBySlug } = useProductsApi();
+const { fetchProductVariants } = useVariantsApi();
 const authStore = useAuthStore();
+
+const productVariants = computed(() => {
+  if (Array.isArray(product.value?.variants) && product.value.variants.length > 0) {
+    return normalizeVariantsList(product.value.variants);
+  }
+  return Array.isArray(fetchedVariants.value) ? fetchedVariants.value : [];
+});
+
+const selectedVariant = computed(() =>
+  productVariants.value.find(variant => variant.id === selectedVariantId.value) || null
+);
 
 async function loadReviews(productId) {
   try {
@@ -116,10 +137,21 @@ async function fetchProductAndAttributes(slug) {
   product.value = null;
   attributes.value = [];
   reviews.value = [];
+  fetchedVariants.value = null;
+  selectedVariantId.value = null;
   try {
     const res = await getProductBySlug(slug);
     if (res && res.status === 'success' && res.data) {
       product.value = res.data;
+      if (!Array.isArray(product.value.variants)) {
+        try {
+          fetchedVariants.value = await fetchProductVariants(product.value.id);
+        } catch {
+          fetchedVariants.value = [];
+        }
+      }
+      const defaultVariant = pickDefaultVariant(productVariants.value);
+      selectedVariantId.value = defaultVariant ? defaultVariant.id : null;
       // Fetch attributes
       try {
         const attrRes = await useCustomFetch(`/api/products/${product.value.id}/attributes`, { method: 'GET' });

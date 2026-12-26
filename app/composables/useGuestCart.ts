@@ -4,12 +4,18 @@ export interface GuestCartItem {
   id: string // Unique identifier for guest cart item
   product_id: number
   variant_id?: number
+  variant?: {
+    id: number
+    name: string
+    price: number
+    images?: Array<{ path?: string; url?: string }>
+  }
   product: {
     id: number
     name: string
     price: number
     slug: string
-    images?: Array<{ path: string; url: string }>
+    images?: Array<{ path?: string; url?: string }>
   }
   quantity: number
   subtotal: number
@@ -62,28 +68,42 @@ export function useGuestCart() {
    * Add item to guest cart
    */
   function addItem(product: any, quantity: number = 1, variantId?: number) {
+    const selectedVariant = product?._selectedVariant
+    const resolvedVariantId = variantId ?? selectedVariant?.id
+    const effectivePrice = Number(selectedVariant?.price ?? product.price) || 0
+
     const existingItem = items.value.find(
-      i => i.product_id === product.id && (i.variant_id ?? null) === (variantId ?? null)
+      i => i.product_id === product.id && (i.variant_id ?? null) === (resolvedVariantId ?? null)
     )
 
     if (existingItem) {
       existingItem.quantity += quantity
-      existingItem.subtotal = existingItem.quantity * existingItem.product.price
+      existingItem.subtotal = existingItem.quantity * (existingItem.variant?.price ?? existingItem.product.price)
     } else {
-      const id = `guest_${product.id}_${variantId ?? 'base'}_${Date.now()}`
+      const id = `guest_${product.id}_${resolvedVariantId ?? 'base'}_${Date.now()}`
       items.value.push({
         id,
         product_id: product.id,
-        ...(variantId ? { variant_id: variantId } : {}),
+        ...(resolvedVariantId ? { variant_id: resolvedVariantId } : {}),
+        ...(selectedVariant
+          ? {
+              variant: {
+                id: Number(selectedVariant.id),
+                name: String(selectedVariant.name || ''),
+                price: effectivePrice,
+                images: selectedVariant.images
+              }
+            }
+          : {}),
         product: {
           id: product.id,
           name: product.name,
-          price: product.price,
+          price: effectivePrice,
           slug: product.slug,
-          images: product.images
+          images: (selectedVariant?.images?.length ? selectedVariant.images : product.images)
         },
         quantity,
-        subtotal: quantity * product.price
+        subtotal: quantity * effectivePrice
       })
     }
 

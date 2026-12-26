@@ -71,15 +71,11 @@ export const useCartApi = () => {
         return { status: 'success', message: 'Product added to cart' }
       }
 
-      // For authenticated users, add to server cart
-      const payload: any = {
-        product_id: productId,
-        quantity
-      }
-
-      if (variantId) {
-        payload.variant_id = variantId
-      }
+      // For authenticated users, add to server cart.
+      // When a variant is chosen, pass variant_id instead of product_id per contract.
+      const payload: any = variantId
+        ? { variant_id: variantId, quantity }
+        : { product_id: productId, quantity }
 
       const response = await useCustomFetch('/api/cart/items', {
         method: 'POST',
