@@ -1,25 +1,25 @@
 <template>
-  <main class="min-h-screen bg-accent-50 text-secondary">
+  <main class="min-h-screen bg-surface-muted text-content">
     <div class="mx-auto flex min-h-screen max-w-5xl items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-      <div class="w-full max-w-xl rounded-3xl border border-accent-200 bg-white p-8 text-center shadow-[0_10px_30px_rgba(15,23,42,0.04)] sm:p-12">
-        <div class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/5 text-primary">
+      <div class="w-full max-w-xl rounded-ui-lg border border-ui-border bg-surface p-8 text-center shadow-ui-elevated sm:p-12">
+        <div class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-brand/10 text-brand">
           <UiIcon name="circle-x" size="xl" />
         </div>
 
-        <div class="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
-          <span class="h-2 w-2 rounded-full bg-primary"></span>
+        <div class="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-brand">
+          <span class="h-2 w-2 rounded-full bg-brand"></span>
           {{ statusLabel }}
         </div>
 
-        <h1 class="mt-6 text-5xl font-semibold tracking-tight text-secondary sm:text-6xl">
+        <h1 class="mt-6 text-5xl font-semibold tracking-tight text-content sm:text-6xl">
           {{ errorCode }}
         </h1>
 
-        <p class="mt-4 text-lg text-accent-600">
+        <p class="mt-4 text-lg text-content-muted">
           {{ errorMessage }}
         </p>
 
-        <p class="mt-2 text-sm text-accent-500">
+        <p class="mt-2 text-sm text-content-muted">
           You can head back home or try again.
         </p>
 

@@ -1,59 +1,70 @@
 <template>
-  <LayoutsDashboard mode="buyer">
-    <div class="block lg:flex gap-8">
-      <div class="w-full lg:w-2/5 grid gap-5">
-        <div class="border border-accent-200 p-6">
-          <div class="relative flex w-fit justify-center mx-auto">
-            <UserProfilePicture :username="username" :custom_dimensions="true" class="h-36 w-36"/>
+  <LayoutsDashboard mode="buyer" page-title="My Profile">
+    <div class="block gap-8 lg:flex">
+      <div class="grid w-full gap-5 lg:w-2/5">
+        <div class="rounded-ui border border-ui-border bg-surface p-6">
+          <div class="relative mx-auto flex w-fit justify-center">
+            <UserProfilePicture :username="username" :custom_dimensions="true" class="h-36 w-36" />
           </div>
-          <UiTypographyH3 class="text-center mt-4 mb-3">{{username}}</UiTypographyH3>
+          <UiTypographyH3 class="mt-4 mb-3 text-center">{{ username }}</UiTypographyH3>
 
           <!-- User Roles -->
-          <div class="flex justify-center mb-4">
+          <div class="mb-4 flex justify-center">
             <UserProfileRoles />
           </div>
 
-          <div class="border-t border-accent-200 grid grid-cols-1 gap-4 pt-4">
-            <div class="flex items-center justify-between">
-              <div class="flex gap-3 items-center">
-                <UiIcon name="map-pin" size="md" class="text-secondary" />
-                <UiTypographyP>Nationality</UiTypographyP>
+          <div class="grid grid-cols-1 gap-4 border-t border-ui-border pt-4">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <UiIcon name="map-pin" size="md" class="text-content-muted" />
+                <UiTypographyP class="text-content-muted">Nationality</UiTypographyP>
               </div>
               <UiTypographyP>Nigerian</UiTypographyP>
             </div>
-            <div class="flex items-center justify-between">
-              <div class="flex gap-3 items-center">
-                <UiIcon name="profile" size="md" class="text-secondary" />
-                <UiTypographyP>Member since</UiTypographyP>
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <UiIcon name="profile" size="md" class="text-content-muted" />
+                <UiTypographyP class="text-content-muted">Member since</UiTypographyP>
               </div>
-              <UiTypographyP>Mar 2023</UiTypographyP>
+              <UiTypographyP>{{ memberSince }}</UiTypographyP>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="w-full lg:w-3/5 mt-8 lg:mt-0">
-        <div class="border border-accent-200 p-6 duration-150 ease-in-out">
-          <div class="mb-3">
-            <UiTypographyH3>Description</UiTypographyH3>
+      <div class="mt-8 w-full lg:mt-0 lg:w-3/5">
+        <div class="rounded-ui border border-ui-border bg-surface p-6">
+          <div class="mb-3 flex items-center justify-between gap-3">
+            <UiTypographyH3>Account</UiTypographyH3>
+            <UiButton
+              variant="outline"
+              size="sm"
+              :to="{ name: 'username-settings', params: { username } }"
+            >
+              Edit in Settings
+            </UiButton>
           </div>
-          <UiTypographyP>Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolor perspiciatis ipsam quo rerum itaque assumenda nisi corporis eaque, provident nihil optio enim ullam perferendis illum mollitia obcaecati, possimus praesentium doloremque? Lorem ipsum dolor sit amet consectetur adipisicing elit. Harum omnis minus incidunt quis ullam quisquam facere. Fugiat, debitis! Quas sint magni culpa, expedita odio totam possimus illum aut nulla fuga.</UiTypographyP>
-          <div :class="description_edit ? 'flex' : 'hidden'" class="items-center gap-3 my-3 duration-150 ease-in-out">
-            <UiButton variant="tertiary" @click="toggleDescription()">Cancel</UiButton>
-            <UiButton variant="primary" @click="toggleDescription()">Update</UiButton>
-          </div>
+          <dl class="space-y-3 border-t border-ui-border pt-4 text-sm">
+            <div class="flex items-center justify-between gap-4">
+              <dt class="text-content-muted">Email</dt>
+              <dd class="font-medium text-content">{{ authStore.user?.email || 'Not provided' }}</dd>
+            </div>
+            <div v-if="(authStore.user as any)?.phone_number" class="flex items-center justify-between gap-4">
+              <dt class="text-content-muted">Phone</dt>
+              <dd class="font-medium text-content">{{ (authStore.user as any).phone_number }}</dd>
+            </div>
+          </dl>
         </div>
       </div>
     </div>
   </LayoutsDashboard>
 </template>
 
-<script setup>
-import { ref, computed } from 'vue'
+<script setup lang="ts">
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '~/stores/auth'
 
-// Define page meta for authentication
 definePageMeta({
   middleware: ['auth'],
   requiresAuth: true,
@@ -65,28 +76,18 @@ useHead({
   meta: [
     { name: 'description', content: 'View and manage your Kafinta profile' }
   ]
-});
+})
 
-// Get route and auth store
 const route = useRoute()
 const authStore = useAuthStore()
 
-// Get username from route params or auth store
 const username = computed(() => {
-  return route.params.username || authStore.user?.username || 'User'
+  return String(route.params.username || authStore.user?.username || 'User')
 })
 
-// State for description editing
-const description_edit = ref(false)
-
-// Toggle description edit mode
-function toggleDescription() {
-  description_edit.value = !description_edit.value
-}
-
-// Roles should be available from login/signup response
-// If roles are missing, user should re-login or they will be fetched when specifically needed
+const memberSince = computed(() => {
+  const createdAt = (authStore.user as any)?.created_at
+  if (!createdAt) return 'Member'
+  return new Date(createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+})
 </script>
-
-<style>
-</style>

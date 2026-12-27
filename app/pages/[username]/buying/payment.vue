@@ -1,17 +1,35 @@
 <template>
-  <LayoutsDashboard mode="buyer">
-    <div class="mx-auto max-w-xl border-y border-accent-200 py-12 text-center">
-      <UiIcon v-if="status === 'checking'" name="loader" size="xl" class="mx-auto mb-5 animate-spin text-primary" />
-      <UiIcon v-else-if="status === 'success'" name="circle-check" size="xl" class="mx-auto mb-5 text-green-600" />
-      <UiIcon v-else name="circle-x" size="xl" class="mx-auto mb-5 text-red-600" />
+  <LayoutsDashboard mode="buyer" page-title="Payment Confirmation">
+    <div class="mx-auto max-w-xl rounded-ui border border-ui-border bg-surface p-8 text-center sm:p-10">
+      <UiIcon v-if="status === 'checking'" name="loader" size="xl" class="mx-auto mb-5 animate-spin text-brand" />
+      <UiIcon v-else-if="status === 'success'" name="circle-check" size="xl" class="mx-auto mb-5 text-status-success" />
+      <UiIcon v-else name="circle-x" size="xl" class="mx-auto mb-5 text-status-danger" />
 
       <UiTypographyH2>{{ title }}</UiTypographyH2>
-      <UiTypographyP class="mt-3 text-accent-600">{{ message }}</UiTypographyP>
+      <UiTypographyP class="mt-3 text-content-muted">{{ message }}</UiTypographyP>
 
       <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-        <NuxtLink v-if="status === 'success'" :to="{ name: 'username-buying-orders', params: { username } }" class="rounded-md bg-secondary px-5 py-2 text-white hover:bg-primary">View orders</NuxtLink>
-        <button v-if="status === 'error' && reference" type="button" class="rounded-md bg-secondary px-5 py-2 text-white hover:bg-primary" @click="checkPayment">Check again</button>
-        <NuxtLink :to="{ name: 'username-buying-dashboard', params: { username } }" class="rounded-md border border-accent-200 px-5 py-2 text-secondary hover:border-primary hover:text-primary">Dashboard</NuxtLink>
+        <UiButton
+          v-if="status === 'success'"
+          variant="primary"
+          :to="{ name: 'username-buying-orders', params: { username } }"
+        >
+          View orders
+        </UiButton>
+        <UiButton
+          v-if="status === 'error' && (reference || orderId)"
+          type="button"
+          variant="primary"
+          @click="checkPayment"
+        >
+          Check again
+        </UiButton>
+        <UiButton
+          variant="outline"
+          :to="{ name: 'username-buying-dashboard', params: { username } }"
+        >
+          Dashboard
+        </UiButton>
       </div>
     </div>
   </LayoutsDashboard>
@@ -23,6 +41,12 @@ import { useRoute } from 'vue-router'
 import { useCartStore } from '~/stores/cart'
 import { useOrdersApi } from '~/composables/useOrdersApi'
 
+definePageMeta({
+  middleware: ['auth'],
+  requiresAuth: true,
+  requiresVerification: true
+})
+
 const route = useRoute()
 const cartStore = useCartStore()
 const { verifyPayment, getOrder } = useOrdersApi()
@@ -32,7 +56,13 @@ const orderId = String(route.query.order || '')
 const status = ref<'checking' | 'success' | 'error'>('checking')
 const message = ref('We are confirming your payment with the payment provider.')
 
-const title = computed(() => status.value === 'checking' ? 'Verifying payment' : status.value === 'success' ? 'Payment confirmed' : 'Payment needs attention')
+const title = computed(() =>
+  status.value === 'checking'
+    ? 'Verifying payment'
+    : status.value === 'success'
+      ? 'Payment confirmed'
+      : 'Payment needs attention'
+)
 
 async function checkPayment() {
   if (!reference && !orderId) {

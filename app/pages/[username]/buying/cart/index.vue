@@ -1,19 +1,19 @@
 <template>
-  <LayoutsDashboard mode="buyer">
+  <LayoutsDashboard mode="buyer" page-title="My Cart">
     <div class="w-full">
       <!-- Error State -->
-      <div v-if="error" class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-        <p class="text-red-700">{{ error }}</p>
+      <div v-if="error" class="mb-6 rounded-ui border border-status-danger/30 bg-status-danger/10 p-4 text-sm text-status-danger" role="alert">
+        {{ error }}
       </div>
 
       <!-- Empty Cart State -->
       <template v-if="cartStore.isEmpty && !isLoading">
-        <div class="text-center py-16 flex flex-col items-center justify-center">
-          <div class="rounded-full p-6 flex items-center justify-center mb-6 bg-accent-50 border border-accent-200 w-24 h-24">
-            <UiIcon name="cart" size="xl" class="text-accent-400" />
+        <div class="flex flex-col items-center justify-center rounded-ui border border-ui-border bg-surface px-6 py-16 text-center">
+          <div class="mb-6 flex h-24 w-24 items-center justify-center rounded-full border border-ui-border bg-surface-muted p-6">
+            <UiIcon name="cart" size="xl" class="text-content-muted" />
           </div>
-          <UiTypographyH3 class="text-secondary mb-3">Your cart is empty</UiTypographyH3>
-          <UiTypographyP class="text-accent-500 mb-6 max-w-md">
+          <UiTypographyH3 class="mb-3">Your cart is empty</UiTypographyH3>
+          <UiTypographyP class="mb-6 max-w-md text-content-muted">
             Start shopping to add items to your cart
           </UiTypographyP>
           <UiButton variant="primary" :to="{ path: '/marketplace' }">
@@ -24,26 +24,26 @@
 
       <!-- Loading State -->
       <template v-else-if="isLoading">
-        <div class="grid gap-6">
-          <UiSkeleton height="120px" v-for="i in 3" :key="`skeleton-${i}`" class="rounded-lg" />
+        <div class="grid gap-6" aria-label="Loading cart">
+          <UiSkeleton height="120px" v-for="i in 3" :key="`skeleton-${i}`" class="rounded-ui" />
         </div>
       </template>
 
       <!-- Cart Items -->
       <template v-else>
-        <div class="flex items-baseline justify-between gap-4 mb-6">
+        <div class="mb-6 flex items-baseline justify-between gap-4">
           <UiTypographyH2>My Cart</UiTypographyH2>
-          <span class="text-sm text-accent-500 whitespace-nowrap">
+          <span class="whitespace-nowrap text-sm text-content-muted">
             {{ cartStore.totalItems }} item{{ cartStore.totalItems === 1 ? '' : 's' }}
           </span>
         </div>
         <p v-if="cartStore.hasUnavailableItems" class="mb-5 rounded-ui border border-status-danger/30 bg-status-danger/10 p-4 text-sm text-status-danger" role="alert">
           Some items are unavailable or exceed current stock. Update or remove them before checkout.
         </p>
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
           <!-- Items List -->
           <div class="lg:col-span-2">
-            <div class="border-y border-accent-200 divide-y divide-accent-100 pt-4">
+            <div class="divide-y divide-ui-border border-y border-ui-border pt-4">
               <CartItem
                 v-for="item in cartStore.items"
                 :key="item.id"
@@ -57,34 +57,30 @@
 
           <!-- Cart Summary -->
           <div class="lg:col-span-1">
-            <div class="sticky top-20 bg-accent-50 border border-accent-200 rounded-lg p-6">
+            <div class="sticky top-20 rounded-ui border border-ui-border bg-surface-muted p-6">
               <UiTypographyH3 class="mb-4">Order Summary</UiTypographyH3>
 
-              <div class="space-y-3 mb-6 pb-6 border-b border-accent-200">
-                <div class="flex justify-between text-accent-600">
+              <div class="mb-6 space-y-3 border-b border-ui-border pb-6 text-sm">
+                <div class="flex justify-between text-content-muted">
                   <span>Subtotal</span>
-                  <span>₦{{ formatPrice(cartStore.subtotal) }}</span>
+                  <span class="text-content">₦{{ formatPrice(cartStore.subtotal) }}</span>
                 </div>
-                <div class="flex justify-between text-accent-600">
-                  <span>Shipping</span>
-                  <span>₦0.00</span>
-                </div>
-                <div class="flex justify-between text-accent-600">
-                  <span>Tax</span>
-                  <span>₦0.00</span>
+                <div class="flex justify-between text-content-muted">
+                  <span>Shipping &amp; tax</span>
+                  <span>Calculated at checkout</span>
                 </div>
               </div>
 
-              <div class="flex justify-between mb-6">
-                <UiTypographyH3>Total</UiTypographyH3>
-                <UiTypographyH3 class="text-primary">₦{{ formatPrice(cartStore.total) }}</UiTypographyH3>
+              <div class="mb-6 flex justify-between font-semibold">
+                <UiTypographyH3>Estimated Total</UiTypographyH3>
+                <UiTypographyH3 class="text-brand">₦{{ formatPrice(cartStore.total) }}</UiTypographyH3>
               </div>
 
               <FormButton
                 :loading="isCheckingOut"
                 loading-text="Proceeding..."
                 :disabled="cartStore.isEmpty || cartStore.hasUnavailableItems"
-                class="w-full justify-center mb-3"
+                class="mb-3 w-full justify-center"
                 @click="handleCheckout"
               >
                 Proceed to Checkout
@@ -112,7 +108,6 @@ import { useAuthStore } from '~/stores/auth'
 import { useCartStore } from '~/stores/cart'
 import { useCartApi } from '~/composables/useCartApi'
 import { useGuestCart } from '~/composables/useGuestCart'
-import { useAppToast } from '~/utils/toastify'
 
 definePageMeta({
   middleware: ['auth'],
@@ -121,7 +116,7 @@ definePageMeta({
 })
 
 useHead({
-  title: 'My Cart| Kafinta',
+  title: 'My Cart | Kafinta',
   meta: [
     { name: 'description', content: 'View and manage items in your shopping cart' }
   ]
@@ -131,7 +126,6 @@ const router = useRouter()
 const authStore = useAuthStore()
 const cartStore = useCartStore()
 const guestCart = useGuestCart()
-const toast = useAppToast()
 const { fetchCart, removeFromCart, updateCartItem } = useCartApi()
 
 const isLoading = ref<boolean>(true)
@@ -140,7 +134,6 @@ const error = ref<string | null>(null)
 const itemUpdateErrors = ref<Record<string, string>>({})
 
 function formatPrice(price: number): string {
-  // Handle invalid values
   const numPrice = Number(price) || 0
   return new Intl.NumberFormat('en-NG').format(numPrice)
 }
@@ -185,17 +178,13 @@ onMounted(async () => {
     isLoading.value = true
     error.value = null
 
-    // Load guest cart from localStorage if available
     guestCart.loadCart()
 
-    // If user is authenticated, fetch their cart from server
     if (authStore.isAuthenticated) {
       cartStore.setGuestMode(false)
       await fetchCart()
     } else {
-      // User is not authenticated, use guest cart
       cartStore.setGuestMode(true)
-      // Cast guest cart items to CartItem format
       cartStore.setItems(guestCart.items.value as any)
     }
   } catch (err) {
