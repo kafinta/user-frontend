@@ -72,15 +72,27 @@
         </section>
 
         <section v-if="reviewItems.length" class="mt-4 divide-y divide-ui-border rounded-ui border border-ui-border bg-surface px-4 sm:px-5" aria-label="Written customer reviews">
-          <article v-for="review in reviewItems" :key="review.id" class="py-4 first:pt-4 last:pb-4">
+          <div v-for="review in reviewItems" :key="review.id" class="py-4 first:pt-4 last:pb-4">
             <ProductsReviewItem
               :review="Number(review.overall_rating || 0)"
               :text="review.comment || 'No comment provided.'"
               :reviewer="review.user?.username || review.reviewer?.name || 'Verified buyer'"
               :date="review.created_at ? new Date(review.created_at).toLocaleDateString() : new Date().toLocaleDateString()"
+              :verified-purchase="Boolean(review.verified_purchase)"
+              :review-data="review"
+              :product="product"
+              @updated="$emit('updated')"
             />
-          </article>
+          </div>
         </section>
+
+        <div v-if="pagination && pagination.last_page > 1" class="mt-4 flex justify-center">
+          <UiPagination
+            :current-page="pagination.current_page"
+            :total-pages="pagination.last_page"
+            @page-changed="$emit('page-changed', $event)"
+          />
+        </div>
       </template>
     </template>
   </div>
@@ -101,8 +113,14 @@ const props = defineProps({
     type: Array,
     default: () => []
   },
+  pagination: {
+    type: Object,
+    default: null
+  },
   isLoading: Boolean
 });
+
+defineEmits(['updated', 'page-changed']);
 
 // The product payload carries an aggregate under review_summary; the review
 // list itself is fetched separately and passed in as `reviews`.

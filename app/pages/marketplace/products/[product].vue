@@ -40,7 +40,14 @@
       </div>
 
       <section v-if="isLoading || product" id="reviews" class="scroll-mt-24 py-6" tabindex="-1">
-        <ProductsPageReview :product="product" :reviews="reviews" :isLoading="isLoading" />
+        <ProductsPageReview
+          :product="product"
+          :reviews="reviews"
+          :pagination="reviewsPagination"
+          :isLoading="isLoading"
+          @updated="onReviewSubmitted"
+          @page-changed="onReviewPageChanged"
+        />
         <ProductsPageReviewForm
           v-if="product?.id && authStore.isAuthenticated && !isLoading"
           :product-id="product.id"
@@ -74,6 +81,7 @@ import { computed, ref, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useProductsApi } from '~/composables/useProductsApi';
 import { useVariantsApi } from '~/composables/useVariantsApi';
+import { useReviewsApi } from '~/composables/useReviewsApi';
 import { useAuthStore } from '~/stores/auth';
 import { normalizeVariantsList, pickDefaultVariant } from '~/utils/variants';
 
@@ -86,6 +94,8 @@ const productSections = [
 const product = ref(null);
 const attributes = ref([]);
 const reviews = ref([]);
+const reviewsPagination = ref(null);
+const reviewsPage = ref(1);
 const fetchedVariants = ref(null);
 const selectedVariantId = ref(null);
 const isLoading = ref(true);
@@ -95,6 +105,7 @@ const route = useRoute();
 const router = useRouter();
 const { getProductBySlug } = useProductsApi();
 const { fetchProductVariants } = useVariantsApi();
+const { fetchProductReviews } = useReviewsApi();
 const authStore = useAuthStore();
 
 const productVariants = computed(() => {
@@ -108,21 +119,28 @@ const selectedVariant = computed(() =>
   productVariants.value.find(variant => variant.id === selectedVariantId.value) || null
 );
 
-async function loadReviews(productId) {
+async function loadReviews(productId, page = reviewsPage.value) {
   try {
-    const reviewRes = await useCustomFetch(`/api/products/${productId}/reviews`, { method: 'GET' });
-    const payload = reviewRes?.reviews ? reviewRes : (reviewRes?.data ?? {});
-    reviews.value = Array.isArray(payload.reviews) ? payload.reviews : [];
+    const result = await fetchProductReviews(productId, page);
+    reviews.value = result.reviews;
+    reviewsPagination.value = result.pagination;
+    reviewsPage.value = result.pagination?.current_page ?? page;
   } catch (e) {
     reviews.value = [];
+    reviewsPagination.value = null;
   }
+}
+
+async function onReviewPageChanged(page) {
+  if (!product.value?.id) return;
+  await loadReviews(product.value.id, page);
 }
 
 async function onReviewSubmitted() {
   if (!product.value?.id) return;
-  await loadReviews(product.value.id);
+  await loadReviews(product.value.id, reviewsPage.value);
   try {
-    const res = await getProductBySlug(route.params.product);
+    const res = await getProductBySlug(route.params.product, true);
     if (res && res.status === 'success' && res.data) {
       product.value = res.data;
     }
@@ -137,6 +155,8 @@ async function fetchProductAndAttributes(slug) {
   product.value = null;
   attributes.value = [];
   reviews.value = [];
+  reviewsPagination.value = null;
+  reviewsPage.value = 1;
   fetchedVariants.value = null;
   selectedVariantId.value = null;
   try {
