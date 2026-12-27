@@ -53,6 +53,51 @@ export function useAuthApi() {
       return response;
     },
 
+    updateProfile: async (payload: { username?: string; phone_number?: string; name?: string }) => {
+      const response = await useCustomFetch<ApiResponse>('/api/user/profile', {
+        method: 'PUT',
+        body: payload
+      });
+
+      if (response.status === 'success') {
+        handleAuthSuccess(response);
+      }
+
+      return response;
+    },
+
+    uploadProfilePicture: async (file: File) => {
+      const formData = new FormData();
+      formData.append('profile_picture', file);
+
+      const response = await useCustomFetch<ApiResponse>('/api/user/profile/upload-picture', {
+        method: 'POST',
+        body: formData
+      });
+
+      if (response.status === 'success') {
+        handleAuthSuccess(response);
+      }
+
+      return response;
+    },
+
+    updateEmail: async (email: string) => {
+      const response = await useCustomFetch<ApiResponse>('/api/user/update-email', {
+        method: 'PATCH',
+        body: { email }
+      });
+
+      if (response.status === 'success') {
+        handleAuthSuccess(response);
+        if (response.data?.email_verified === false || !response.data?.user?.email_verified_at) {
+          authStore.setVerified(false);
+        }
+      }
+
+      return response;
+    },
+
     completeLoginChallenge: async (challengeToken: string, code: string) => {
       return useCustomFetch<ApiResponse>('/api/2fa/challenge', {
         method: 'POST',
