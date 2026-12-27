@@ -1,18 +1,40 @@
 /** @type {import('tailwindcss').Config} */
-module.exports = {
+export default {
+  darkMode: 'class',
   content: [
-    "./components/**/*.{js,vue,ts}",
-    "./layouts/**/*.vue",
-    "./pages/**/*.vue",
-    "./plugins/**/*.{js,ts}",
-    "./nuxt.config.{js,ts}",
-    "./app.vue"
+    "./app/**/*.{js,vue,ts}",
+    "./app.vue",
+    "./nuxt.config.{js,ts}"
   ],
   theme: {
     extend: {
       colors: {
         'primary': '#C9B14F',
         'secondary': '#333333',
+        brand: {
+          DEFAULT: 'rgb(var(--color-brand) / <alpha-value>)',
+          foreground: 'rgb(var(--color-brand-foreground) / <alpha-value>)',
+        },
+        surface: {
+          DEFAULT: 'rgb(var(--color-surface) / <alpha-value>)',
+          muted: 'rgb(var(--color-surface-muted) / <alpha-value>)',
+          subtle: 'rgb(var(--color-surface-subtle) / <alpha-value>)',
+        },
+        content: {
+          DEFAULT: 'rgb(var(--color-text) / <alpha-value>)',
+          muted: 'rgb(var(--color-text-muted) / <alpha-value>)',
+          inverted: 'rgb(var(--color-text-inverted) / <alpha-value>)',
+        },
+        ui: {
+          border: 'rgb(var(--color-border) / <alpha-value>)',
+          'border-strong': 'rgb(var(--color-border-strong) / <alpha-value>)',
+        },
+        status: {
+          success: 'rgb(var(--color-success) / <alpha-value>)',
+          warning: 'rgb(var(--color-warning) / <alpha-value>)',
+          danger: 'rgb(var(--color-danger) / <alpha-value>)',
+          info: 'rgb(var(--color-info) / <alpha-value>)',
+        },
         'accent': {
           '50': '#f2f2f2',
           '100': '#e6e6e6',
@@ -56,6 +78,23 @@ module.exports = {
         '140': 140,
         '150': 150,
         'auto': 'auto',
+      },
+      borderRadius: {
+        'ui-sm': 'var(--radius-sm)',
+        ui: 'var(--radius-md)',
+        'ui-lg': 'var(--radius-lg)',
+      },
+      boxShadow: {
+        'ui-subtle': 'var(--shadow-subtle)',
+        'ui-elevated': 'var(--shadow-elevated)',
+      },
+      maxWidth: {
+        'page': '80rem',
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'ui': '200ms',
+        'slow': '300ms',
       },
     },
   },
