@@ -20,7 +20,7 @@
       class="w-full outline-none ring-0 focus:outline-none bg-transparent"
       :style="effectiveDisabled ? '' : 'transition: all 300ms ease-out;'"
     />
-    <p v-if="error" class="text-xs text-red-500 mt-1">{{ error }}</p>
+    <p v-if="error" class="mt-1 text-xs text-status-danger">{{ error }}</p>
   </div>
 </template>
 
@@ -118,44 +118,25 @@ export default {
         large: 'py-4 px-5 text-lg'
       }
 
-      // If in an InputGroup, use minimal styling
       if (this.isInGroup) {
         return [
           sizeClasses[this.effectiveSize],
-          'text-secondary placeholder-gray-400',
+          'text-content placeholder-content-muted',
           this.effectiveDisabled ? 'cursor-not-allowed' : '',
           this.fluid ? 'flex-1' : ''
         ].filter(Boolean).join(' ')
       }
 
-      // Standalone input styling
       return [
-        // Base styling
-        'border rounded-md',
-        
-        // Size
+        'border rounded-ui',
         sizeClasses[this.effectiveSize],
-        
-        // Width
         this.fluid ? 'w-full' : '',
-        
-        // Border states
-        this.effectiveError ? 'border-red-600' : 'border-secondary border-opacity-20',
-        
-        // Focus states
-        !this.effectiveError ? 'focus:border-primary focus:border-opacity-100' : 'focus:border-red-600',
-        
-        // Text colors
-        'text-secondary placeholder-gray-400',
-        
-        // Background
-        'bg-white',
-        
-        // Disabled state
-        this.effectiveDisabled ? 'bg-accent-50 text-accent-400 cursor-not-allowed' : '',
-        
-        // Hover state
-        !this.effectiveDisabled && !this.effectiveError ? 'hover:border-primary hover:border-opacity-60' : ''
+        this.effectiveError ? 'border-status-danger' : 'border-ui-border',
+        !this.effectiveError ? 'focus:border-brand' : 'focus:border-status-danger',
+        'text-content placeholder-content-muted',
+        'bg-surface',
+        this.effectiveDisabled ? 'bg-surface-muted text-content-muted cursor-not-allowed opacity-60' : '',
+        !this.effectiveDisabled && !this.effectiveError ? 'hover:border-ui-border-strong' : ''
       ].filter(Boolean).join(' ')
     }
   },

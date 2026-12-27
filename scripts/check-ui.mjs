@@ -59,18 +59,34 @@ const LEGACY_COLOR =
   /(?:^|[\s"'`:])(?:bg|text|border|ring|divide|from|via|to)-(?:accent(?:-\d{2,3})?|primary(?:-\d{2,3})?|secondary|gray(?:-\d{2,3})?|red(?:-\d{2,3})?|yellow(?:-\d{2,3})?|green(?:-\d{2,3})?|blue(?:-\d{2,3})?|orange(?:-\d{2,3})?)(?=[\s"'`/]|$)/
 
 const SCOPED = [
+  'app/error.vue',
+  'app/pages/[username]/buying/',
   'app/pages/[username]/selling/products/',
+  'app/pages/[username]/selling/onboarding/',
+  'app/pages/[username]/selling/orders/',
+  'app/pages/[username]/selling/earnings/',
+  'app/pages/[username]/profile.vue',
+  'app/pages/[username]/settings.vue',
   'app/components/Filter/SellerSidebar.vue',
   'app/components/Form/MultiSelect.vue',
   'app/components/Form/ImageUpload.vue',
   'app/components/Form/Input.vue',
+  'app/components/Form/InputGroup.vue',
+  'app/components/Form/InputGroupAddon.vue',
+  'app/components/Form/InputText.vue',
+  'app/components/Form/Radio.vue',
   'app/components/Form/Select.vue',
   'app/components/Ui/Stepper.vue',
   'app/components/Ui/Button.vue',
   'app/components/Ui/Badge/Index.vue',
+  'app/components/Ui/Cards/Secondary.vue',
   'app/components/Ui/DropdownMenu.vue',
   'app/components/Ui/Icon.vue',
-  'app/components/Ui/Skeleton/Index.vue'
+  'app/components/Ui/Pagination.vue',
+  'app/components/Ui/Skeleton/Index.vue',
+  'app/components/Ui/Typography/',
+  'app/components/User/Profile/Picture.vue',
+  'app/components/User/Profile/Roles.vue'
 ]
 
 const isScoped = rel => SCOPED.some(entry => (entry.endsWith('/') ? rel.startsWith(entry) : rel === entry))

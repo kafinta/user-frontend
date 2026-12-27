@@ -1,9 +1,9 @@
 <template>
   <div class="form-radio-group">
     <!-- Label -->
-    <label v-if="label" :class="labelGroupClasses" class="block text-sm font-medium text-secondary mb-3" for="fieldId">
+    <label v-if="label" :class="labelGroupClasses" class="mb-3 block text-sm font-medium text-content" :for="fieldId">
       {{ label }}
-      <span v-if="required" class="text-red-500 ml-1">*</span>
+      <span v-if="required" class="ml-1 text-status-danger">*</span>
     </label>
 
     <!-- Radio Options -->
@@ -36,7 +36,7 @@
             <!-- Inner dot when selected -->
             <div
               v-if="isSelected(option)"
-              class="w-2.5 h-2.5 rounded-full bg-white transition-all duration-200"
+              class="h-2.5 w-2.5 rounded-full bg-brand-foreground transition-all duration-fast"
             ></div>
           </div>
 
@@ -55,7 +55,7 @@
     </div>
 
     <!-- Error message -->
-    <div v-if="error" class="text-red-500 text-sm mt-1">{{ error }}</div>
+    <div v-if="error" class="mt-1 text-sm text-status-danger">{{ error }}</div>
   </div>
 </template>
 
@@ -168,27 +168,19 @@ export default {
 
       if (this.disabled) {
         return {
-          // Disabled state - no transitions, no hover effects
           'cursor-not-allowed': true,
-          'border-accent-200 bg-accent-50': !isSelected,
-          'border-accent-300 bg-accent-300': isSelected
+          'border-ui-border bg-surface-muted': !isSelected,
+          'border-ui-border-strong bg-surface-muted': isSelected
         }
       }
 
       return {
-        // Base styles
         'cursor-pointer': true,
-        'border-accent-300 bg-white': !isSelected && !this.hasError,
-
-        // Selected state
-        'border-primary bg-primary': isSelected,
-
-        // Error state
-        'border-red-500 bg-white': this.hasError && !isSelected,
-
-        // Hover states
-        'hover:border-accent-400': !isSelected && !this.hasError,
-        'hover:border-primary-600 hover:bg-primary-600': isSelected
+        'border-ui-border-strong bg-surface': !isSelected && !this.hasError,
+        'border-brand bg-brand': isSelected,
+        'border-status-danger bg-surface': this.hasError && !isSelected,
+        'hover:border-brand/60': !isSelected && !this.hasError,
+        'hover:border-brand hover:bg-brand': isSelected
       }
     },
 
@@ -196,12 +188,12 @@ export default {
     labelClasses(option) {
       if (this.disabled) {
         return {
-          'text-accent-400 cursor-not-allowed': true
+          'text-content-muted cursor-not-allowed opacity-60': true
         }
       }
 
       return {
-        'text-secondary cursor-pointer': true
+        'text-content cursor-pointer': true
       }
     }
   }

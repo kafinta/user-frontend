@@ -33,11 +33,11 @@ const isLoading = computed(() => authStore.isLoading)
 function getRoleClass(roleSlug) {
   switch (roleSlug) {
     case 'seller':
-      return 'bg-primary text-white'
+      return 'bg-brand text-brand-foreground'
     case 'customer':
-      return 'bg-accent-400 text-white'
+      return 'bg-surface-muted text-content border border-ui-border'
     default:
-      return 'bg-accent-200 text-secondary'
+      return 'bg-surface-subtle text-content-muted border border-ui-border'
   }
 }
 

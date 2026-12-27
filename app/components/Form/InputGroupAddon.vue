@@ -44,40 +44,20 @@ export default {
 
       if (this.inputGroup.disabled) {
         return [
-          // Base styling
-          'border-r border-l border-accent-200',
-
-          // Size
+          'border-r border-l border-ui-border',
           sizeClasses[this.inputGroup.size],
-
-          // Disabled state - no transitions, no hover effects
-          'bg-accent-100 text-accent-400 cursor-not-allowed',
-
-          // Error state for disabled
-          this.inputGroup.error ? 'text-red-300' : '',
-
-          // First/last child styling (remove unnecessary borders)
+          'bg-surface-muted text-content-muted cursor-not-allowed opacity-60',
+          this.inputGroup.error ? 'text-status-danger/60' : '',
           'first:border-l-0 last:border-r-0'
         ].filter(Boolean).join(' ')
       }
 
       return [
-        // Base styling
-        'border-r border-l border-accent-200',
-
-        // Size
+        'border-r border-l border-ui-border',
         sizeClasses[this.inputGroup.size],
-
-        // Background
-        'bg-accent-50',
-
-        // Text color
-        this.inputGroup.error ? 'text-red-600' : 'text-secondary',
-
-        // Clickable states
-        this.clickable ? 'cursor-pointer hover:bg-accent-100 hover:text-primary' : '',
-
-        // First/last child styling (remove unnecessary borders)
+        'bg-surface-muted',
+        this.inputGroup.error ? 'text-status-danger' : 'text-content',
+        this.clickable ? 'cursor-pointer hover:bg-surface-subtle hover:text-brand' : '',
         'first:border-l-0 last:border-r-0'
       ].filter(Boolean).join(' ')
     }

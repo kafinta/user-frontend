@@ -37,41 +37,21 @@ export default {
 
       if (this.disabled) {
         return [
-          // Base styling
-          'relative overflow-hidden rounded-md border',
-
-          // Size
+          'relative overflow-hidden rounded-ui border',
           sizeClasses[this.size],
-
-          // Width
           this.fluid ? 'w-full' : 'w-auto',
-
-          // Disabled state - no transitions, no hover effects
-          'border-accent-200 bg-accent-50 cursor-not-allowed',
-
-          // Error state for disabled
-          this.error ? 'border-red-300' : ''
+          'border-ui-border bg-surface-muted cursor-not-allowed opacity-60',
+          this.error ? 'border-status-danger/60' : ''
         ].filter(Boolean).join(' ')
       }
 
       return [
-        // Base styling
-        'relative overflow-hidden rounded-md border',
-
-        // Size
+        'relative overflow-hidden rounded-ui border',
         sizeClasses[this.size],
-
-        // Width
         this.fluid ? 'w-full' : 'w-auto',
-
-        // Border states
-        this.error ? 'border-red-600' : 'border-secondary border-opacity-20',
-
-        // Focus-within states
-        !this.error ? 'focus-within:border-primary focus-within:border-opacity-100' : '',
-
-        // Background
-        'bg-white'
+        this.error ? 'border-status-danger' : 'border-ui-border',
+        !this.error ? 'focus-within:border-brand' : '',
+        'bg-surface'
       ].filter(Boolean).join(' ')
     }
   },

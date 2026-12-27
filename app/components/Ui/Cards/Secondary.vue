@@ -3,11 +3,11 @@
     <div class="">
       <div class="background rounded-t-xl aspect-[1/0.6] w-full transform ease-in-out duration-500" :style="{ background:`url(${backgroundImagePath})`}"></div>
 
-      <div class="py-2 px-5 bg-accent-100 rounded-b-xl flex gap-3 items-center w-full">
+      <div class="flex w-full items-center gap-3 rounded-b-ui-lg border-t border-ui-border bg-surface-muted px-5 py-2">
         <slot/>
         <div>
           <UiTypographyP class="text-left">{{title}}</UiTypographyP>
-          <p class="text-xs text-secondary text-opacity-50 text-left">by Kafinta</p>
+          <p class="text-left text-xs text-content-muted">by Kafinta</p>
         </div>
       </div>
     </div>
