@@ -1,21 +1,21 @@
 <template>
-  <LayoutsDashboard mode="seller">
-    <div class="flex justify-center items-center min-h-[calc(100vh-200px)] p-4">
+  <LayoutsDashboard mode="seller" page-title="Social Media Setup">
+    <div class="flex min-h-[calc(100vh-200px)] items-center justify-center p-4">
       <main :class="[
-        'w-full mx-auto rounded-xl p-8 border border-accent-200 bg-white space-y-6',
+        'mx-auto w-full space-y-6 rounded-ui-lg border border-ui-border bg-surface p-8',
         socialMediaCompleted || isLoading ? 'max-w-md' : 'max-w-2xl'
       ]">
         <!-- Success Icon (when social media completed) -->
         <div v-if="socialMediaCompleted" class="text-center">
-          <div class="w-20 h-20 mx-auto bg-green-200 rounded-full flex items-center justify-center mb-6">
-            <UiIcon name="circle-check" size="xl" class="text-green-600" />
+          <div class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-status-success/15">
+            <UiIcon name="circle-check" size="xl" class="text-status-success" />
           </div>
         </div>
 
         <!-- Header -->
         <div class="text-center">
-          <UiTypographyH2 class="font-medium text-3xl text-secondary">Business Social Media</UiTypographyH2>
-          <UiTypographyP class="text-sm text-secondary mt-2">
+          <UiTypographyH2 class="text-3xl font-medium">Business Social Media</UiTypographyH2>
+          <UiTypographyP class="mt-2 text-sm text-content-muted">
             <span v-if="isLoading">Loading your social media information...</span>
             <span v-else-if="socialMediaCompleted">Your social media information has been successfully saved.</span>
             <span v-else>Add your social media accounts to help customers connect with your brand.</span>
@@ -23,29 +23,29 @@
         </div>
 
         <!-- Loading State -->
-        <div v-if="isLoading" class="flex justify-center items-center py-10">
-          <UiLoading />
+        <div v-if="isLoading" class="flex items-center justify-center py-10">
+          <UiIcon name="loader" size="xl" class="animate-spin text-brand" />
         </div>
 
         <!-- Success/Already Completed State -->
         <div v-else-if="socialMediaCompleted" class="space-y-6 text-center">
-          <FormButton @click="continueOnboarding" class="w-full">Continue Onboarding</FormButton>
+          <FormButton type="button" @click="continueOnboarding" class="w-full">Continue Onboarding</FormButton>
         </div>
 
         <!-- Social Media Form -->
         <div v-else class="space-y-6">
-          <div class="bg-accent-50 p-4 rounded-lg border border-accent-200">
-            <UiTypographyP class="text-accent-700">Add your social media accounts to showcase your business and build customer trust. All fields are optional.</UiTypographyP>
+          <div class="rounded-ui border border-ui-border bg-surface-muted p-4">
+            <UiTypographyP class="text-sm text-content-muted">Add your social media accounts to showcase your business and build customer trust. All fields are optional.</UiTypographyP>
           </div>
 
         <form @submit.prevent="submitSocialMedia" class="mt-6">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
             <!-- Instagram -->
             <div class="space-y-2">
-              <label class="block text-sm font-medium text-secondary mb-2">Instagram Handle</label>
+              <label class="mb-2 block text-sm font-medium text-content">Instagram Handle</label>
               <FormInputGroup :error="!!errors.instagram_handle">
                 <FormInputGroupAddon>
-                  <img src="/images/logos/instagram-color.svg" class="w-5 h-5" alt="Instagram" />
+                  <img src="/images/logos/instagram-color.svg" class="h-5 w-5" alt="Instagram" />
                 </FormInputGroupAddon>
                 <FormInputText
                   v-model="form.instagram_handle"
@@ -54,15 +54,15 @@
                   aria-describedby="instagram-help"
                 />
               </FormInputGroup>
-              <div v-if="errors.instagram_handle" class="text-red-500 text-sm">{{ errors.instagram_handle }}</div>
+              <div v-if="errors.instagram_handle" class="text-sm text-status-danger">{{ errors.instagram_handle }}</div>
             </div>
 
             <!-- Facebook -->
             <div class="space-y-2">
-              <label class="block text-sm font-medium text-secondary mb-2">Facebook Page</label>
+              <label class="mb-2 block text-sm font-medium text-content">Facebook Page</label>
               <FormInputGroup :error="!!errors.facebook_page">
                 <FormInputGroupAddon>
-                  <img src="/images/logos/facebook-color.svg" class="w-5 h-5" alt="Facebook" />
+                  <img src="/images/logos/facebook-color.svg" class="h-5 w-5" alt="Facebook" />
                 </FormInputGroupAddon>
                 <FormInputText
                   v-model="form.facebook_page"
@@ -71,15 +71,15 @@
                   aria-describedby="facebook-help"
                 />
               </FormInputGroup>
-              <div v-if="errors.facebook_page" class="text-red-500 text-sm">{{ errors.facebook_page }}</div>
+              <div v-if="errors.facebook_page" class="text-sm text-status-danger">{{ errors.facebook_page }}</div>
             </div>
 
             <!-- X -->
             <div class="space-y-2">
-              <label class="block text-sm font-medium text-secondary mb-2">X Handle</label>
+              <label class="mb-2 block text-sm font-medium text-content">X Handle</label>
               <FormInputGroup :error="!!errors.twitter_handle">
                 <FormInputGroupAddon>
-                  <img src="/images/logos/x.svg" class="w-5 h-5" alt="X (Twitter)" />
+                  <img src="/images/logos/x.svg" class="h-5 w-5" alt="X (Twitter)" />
                 </FormInputGroupAddon>
                 <FormInputText
                   v-model="form.twitter_handle"
@@ -88,15 +88,15 @@
                   aria-describedby="twitter-help"
                 />
               </FormInputGroup>
-              <div v-if="errors.twitter_handle" class="text-red-500 text-sm">{{ errors.twitter_handle }}</div>
+              <div v-if="errors.twitter_handle" class="text-sm text-status-danger">{{ errors.twitter_handle }}</div>
             </div>
 
             <!-- LinkedIn -->
             <div class="space-y-2">
-              <label class="block text-sm font-medium text-secondary mb-2">LinkedIn Page</label>
+              <label class="mb-2 block text-sm font-medium text-content">LinkedIn Page</label>
               <FormInputGroup :error="!!errors.linkedin_page">
                 <FormInputGroupAddon>
-                  <img src="/images/logos/linkedin.svg" class="w-5 h-5" alt="LinkedIn" />
+                  <img src="/images/logos/linkedin.svg" class="h-5 w-5" alt="LinkedIn" />
                 </FormInputGroupAddon>
                 <FormInputText
                   v-model="form.linkedin_page"
@@ -105,15 +105,15 @@
                   aria-describedby="linkedin-help"
                 />
               </FormInputGroup>
-              <div v-if="errors.linkedin_page" class="text-red-500 text-sm">{{ errors.linkedin_page }}</div>
+              <div v-if="errors.linkedin_page" class="text-sm text-status-danger">{{ errors.linkedin_page }}</div>
             </div>
 
             <!-- TikTok -->
             <div class="space-y-2">
-              <label class="block text-sm font-medium text-secondary mb-2">TikTok Handle</label>
+              <label class="mb-2 block text-sm font-medium text-content">TikTok Handle</label>
               <FormInputGroup :error="!!errors.tiktok_handle">
                 <FormInputGroupAddon>
-                  <img src="/images/logos/tiktok.svg" class="w-5 h-5" alt="TikTok" />
+                  <img src="/images/logos/tiktok.svg" class="h-5 w-5" alt="TikTok" />
                 </FormInputGroupAddon>
                 <FormInputText
                   v-model="form.tiktok_handle"
@@ -122,15 +122,15 @@
                   aria-describedby="tiktok-help"
                 />
               </FormInputGroup>
-              <div v-if="errors.tiktok_handle" class="text-red-500 text-sm">{{ errors.tiktok_handle }}</div>
+              <div v-if="errors.tiktok_handle" class="text-sm text-status-danger">{{ errors.tiktok_handle }}</div>
             </div>
 
             <!-- YouTube -->
             <div class="space-y-2">
-              <label class="block text-sm font-medium text-secondary mb-2">YouTube Channel</label>
+              <label class="mb-2 block text-sm font-medium text-content">YouTube Channel</label>
               <FormInputGroup :error="!!errors.youtube_channel">
                 <FormInputGroupAddon>
-                  <img src="/images/logos/youtube.svg" class="w-5 h-5" alt="YouTube" />
+                  <img src="/images/logos/youtube.svg" class="h-5 w-5" alt="YouTube" />
                 </FormInputGroupAddon>
                 <FormInputText
                   v-model="form.youtube_channel"
@@ -139,7 +139,7 @@
                   aria-describedby="youtube-help"
                 />
               </FormInputGroup>
-              <div v-if="errors.youtube_channel" class="text-red-500 text-sm">{{ errors.youtube_channel }}</div>
+              <div v-if="errors.youtube_channel" class="text-sm text-status-danger">{{ errors.youtube_channel }}</div>
             </div>
           </div>
 
@@ -184,6 +184,7 @@ const router = useRouter();
 const route = useRoute();
 const toast = useAppToast();
 const navigation = useOnboardingNavigation();
+const continueOnboarding = () => navigation.continueOnboarding();
 
 // State variables
 const isLoading = ref(true);

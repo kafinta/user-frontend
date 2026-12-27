@@ -1,18 +1,18 @@
 <template>
-  <LayoutsDashboard mode="seller">
-    <div class="flex justify-center items-center min-h-[calc(100vh-200px)] p-4">
-      <main class="w-full max-w-md mx-auto rounded-xl p-8 border border-accent-200 bg-white space-y-6">
+  <LayoutsDashboard mode="seller" page-title="Verify Email">
+    <div class="flex min-h-[calc(100vh-200px)] items-center justify-center p-4">
+      <main class="mx-auto w-full max-w-md space-y-6 rounded-ui-lg border border-ui-border bg-surface p-8">
         <!-- Success Icon (when verified) -->
         <div v-if="onboardingState.emailVerified.value" class="text-center">
-          <div class="w-20 h-20 mx-auto bg-green-200 rounded-full flex items-center justify-center mb-6">
-            <UiIcon name="circle-check" size="xl" class="text-green-600" />
+          <div class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-status-success/15">
+            <UiIcon name="circle-check" size="xl" class="text-status-success" />
           </div>
         </div>
 
         <!-- Header -->
         <div class="text-center">
-          <UiTypographyH2 class="font-medium text-3xl text-secondary">Verify Email</UiTypographyH2>
-          <UiTypographyP class="text-sm text-secondary mt-2">
+          <UiTypographyH2 class="text-3xl font-medium">Verify Email</UiTypographyH2>
+          <UiTypographyP class="mt-2 text-sm text-content-muted">
             <span v-if="!onboardingState.emailVerified.value">Enter the verification code sent to your email address.</span>
             <span v-else>Your email address has been successfully verified!</span>
           </UiTypographyP>
@@ -31,7 +31,7 @@
             <button
               type="button"
               @click="requestNewCode"
-              class="text-sm text-secondary hover:text-primary duration-300 ease-in-out"
+              class="text-sm text-content-muted transition-colors duration-fast hover:text-brand disabled:opacity-50"
               :disabled="resendCooldown > 0"
             >
               {{ resendCooldown > 0 ? `Resend code in ${resendCooldown}s` : 'Resend verification code' }}
@@ -41,7 +41,7 @@
 
         <!-- Success/Already Verified State -->
         <div v-else class="space-y-6 text-center">
-          <FormButton @click="continueOnboarding" class="w-full">Continue Onboarding</FormButton>
+          <FormButton type="button" @click="continueOnboarding" class="w-full">Continue Onboarding</FormButton>
         </div>
       </main>
     </div>
@@ -76,6 +76,7 @@ const { message, status, isVerified } = storeToRefs(authStore);
 const toast = useAppToast();
 const onboardingState = useOnboarding();
 const navigation = useOnboardingNavigation();
+const continueOnboarding = () => navigation.continueOnboarding();
 
 // State variables
 const code = ref('');

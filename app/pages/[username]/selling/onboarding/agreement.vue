@@ -1,18 +1,18 @@
 <template>
-  <LayoutsDashboard mode="buyer">
-    <div class="flex justify-center items-center min-h-[calc(100vh-200px)] p-4">
-      <main class="w-full max-w-2xl mx-auto rounded-xl p-8 border border-accent-200 bg-white space-y-6">
+  <LayoutsDashboard mode="buyer" page-title="Seller Agreement">
+    <div class="flex min-h-[calc(100vh-200px)] items-center justify-center p-4">
+      <main class="mx-auto w-full max-w-2xl space-y-6 rounded-ui-lg border border-ui-border bg-surface p-8">
       <!-- Success Icon (when agreement accepted) -->
-      <div v-if="agreementAccepted" class="text-center mb-6">
-        <div class="w-20 h-20 mx-auto bg-green-200 rounded-full flex items-center justify-center mb-6">
-          <UiIcon name="circle-check" size="xl" class="text-green-600" />
+      <div v-if="agreementAccepted" class="mb-6 text-center">
+        <div class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-status-success/15">
+          <UiIcon name="circle-check" size="xl" class="text-status-success" />
         </div>
       </div>
 
         <!-- Header -->
         <div class="text-center">
-          <UiTypographyH2 class="font-medium text-3xl text-secondary">Seller Agreement</UiTypographyH2>
-          <UiTypographyP class="text-sm text-secondary mt-2">
+          <UiTypographyH2 class="text-3xl font-medium">Seller Agreement</UiTypographyH2>
+          <UiTypographyP class="mt-2 text-sm text-content-muted">
             <span v-if="isLoading">Loading agreement status...</span>
             <span v-else-if="agreementAccepted">You have successfully accepted the seller agreement.</span>
             <span v-else>Please read and accept the seller agreement to continue.</span>
@@ -20,23 +20,23 @@
         </div>
 
       <!-- Loading State -->
-      <div v-if="isLoading" class="flex justify-center items-center py-10">
-        <UiLoading />
+      <div v-if="isLoading" class="flex items-center justify-center py-10">
+        <UiIcon name="loader" size="xl" class="animate-spin text-brand" />
       </div>
 
         <!-- Success/Already Accepted State -->
         <div v-else-if="agreementAccepted" class="space-y-6 text-center">
-          <FormButton @click="continueOnboarding" class="w-full">Continue Onboarding</FormButton>
+          <FormButton type="button" @click="continueOnboarding" class="w-full">Continue Onboarding</FormButton>
         </div>
 
       <!-- Agreement Form -->
       <div v-else>
-        <div class="bg-accent-50 p-4 rounded-lg border border-accent-200 mb-6">
-          <UiTypographyP class="text-accent-700">Please read the following agreement carefully. You must accept these terms to become a seller on our platform.</UiTypographyP>
+        <div class="mb-6 rounded-ui border border-ui-border bg-surface-muted p-4">
+          <UiTypographyP class="text-sm text-content-muted">Please read the following agreement carefully. You must accept these terms to become a seller on our platform.</UiTypographyP>
         </div>
 
-        <div class="border border-accent-200 rounded-lg p-6 max-h-96 overflow-y-auto mb-6">
-          <UiTypographyH4>Seller Terms and Conditions</UiTypographyH4>
+        <div class="mb-6 max-h-96 overflow-y-auto rounded-ui border border-ui-border bg-surface-subtle p-6">
+          <h4 class="text-base font-semibold text-content">Seller Terms and Conditions</h4>
 
           <UiTypographyP class="mt-4">
             <strong>1. Introduction</strong><br>
@@ -163,6 +163,8 @@ const isLoading = ref(true);
 const isSubmitting = ref(false);
 const agreementChecked = ref(false);
 const agreementAccepted = ref(false);
+
+const continueOnboarding = () => navigation.continueOnboarding();
 
 // Check if agreement is already accepted
 onMounted(async () => {

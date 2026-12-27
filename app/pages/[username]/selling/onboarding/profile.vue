@@ -1,21 +1,21 @@
 <template>
-  <LayoutsDashboard mode="buyer">
-    <div class="flex justify-center items-center min-h-[calc(100vh-200px)] p-4">
+  <LayoutsDashboard mode="buyer" page-title="Business Profile">
+    <div class="flex min-h-[calc(100vh-200px)] items-center justify-center p-4">
       <main :class="[
-        'w-full mx-auto rounded-xl p-8 border border-accent-200 bg-white space-y-6',
+        'mx-auto w-full space-y-6 rounded-ui-lg border border-ui-border bg-surface p-8',
         profileCreated || isLoading ? 'max-w-md' : 'max-w-2xl'
       ]">
         <!-- Success Icon (when profile created) -->
         <div v-if="profileCreated" class="text-center">
-          <div class="w-20 h-20 mx-auto bg-green-200 rounded-full flex items-center justify-center mb-6">
-            <UiIcon name="circle-check" size="xl" class="text-green-600" />
+          <div class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-status-success/15">
+            <UiIcon name="circle-check" size="xl" class="text-status-success" />
           </div>
         </div>
 
         <!-- Header -->
         <div class="text-center">
-          <UiTypographyH2 class="font-medium text-3xl text-secondary">Business Profile</UiTypographyH2>
-          <UiTypographyP class="text-sm text-secondary mt-2">
+          <UiTypographyH2 class="text-3xl font-medium">Business Profile</UiTypographyH2>
+          <UiTypographyP class="mt-2 text-sm text-content-muted">
             <span v-if="isLoading">Loading your profile information...</span>
             <span v-else-if="profileCreated">Your business profile has been successfully created!</span>
             <span v-else>Provide your business information to help customers learn more about you.</span>
@@ -23,8 +23,8 @@
         </div>
 
         <!-- Loading State -->
-        <div v-if="isLoading" class="flex justify-center items-center py-10">
-          <UiLoading />
+        <div v-if="isLoading" class="flex items-center justify-center py-10">
+          <UiIcon name="loader" size="xl" class="animate-spin text-brand" />
         </div>
 
         <!-- Success/Already Created State -->

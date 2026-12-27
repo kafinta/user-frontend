@@ -1,15 +1,15 @@
 <template>
-  <LayoutsDashboard mode="buyer">
-    <div class="p-5 border rounded-lg border-accent-200 flex justify-between flex-wrap items-center">
+  <LayoutsDashboard mode="buyer" page-title="Seller Onboarding">
+    <div class="flex flex-wrap items-center justify-between gap-4 rounded-ui border border-ui-border bg-surface p-5">
       <div>
         <UiTypographyH3>Seller Onboarding</UiTypographyH3>
-        <UiTypographyP>Complete all required steps to start selling on our platform.</UiTypographyP>
+        <UiTypographyP class="mt-1 text-content-muted">Complete all required steps to start selling on our platform.</UiTypographyP>
       </div>
 
-      <!-- Progress Summary (mobile) -->
-        <UiTypographyH2 color="primary" class="font-bold">
-          {{ completionSummary.required_completed }}/{{ completionSummary.required_total }}
-        </UiTypographyH2>
+      <!-- Progress Summary -->
+      <UiTypographyH2 color="primary" class="font-bold">
+        {{ completionSummary.required_completed }}/{{ completionSummary.required_total }}
+      </UiTypographyH2>
     </div>
 
     <!-- Required Steps -->
@@ -26,21 +26,21 @@
           <li
             v-for="step in requiredSteps"
             :key="step.id"
-            class="p-5 rounded-lg border border-accent-200"
+            class="rounded-ui border border-ui-border bg-surface p-5"
           >
-            <div class="flex justify-between items-center mb-3">
+            <div class="mb-3 flex items-center justify-between gap-3">
               <UiTypographyH3>{{ step.name }}</UiTypographyH3>
               <div class="flex items-center gap-2">
-                <UiIcon v-if="step.completed" name="circle-check" size="md" class="text-green-600" />
-                <span v-else class="bg-accent-400 w-5 h-5 rounded-full"></span>
+                <UiIcon v-if="step.completed" name="circle-check" size="md" class="text-status-success" />
+                <span v-else class="h-5 w-5 rounded-full border border-ui-border-strong bg-surface-muted"></span>
               </div>
             </div>
 
             <!-- Benefit description -->
-            <UiTypographyP class="text-sm text-accent-600 mb-2">{{ step.benefit }}</UiTypographyP>
+            <UiTypographyP class="mb-2 text-sm text-content-muted">{{ step.benefit }}</UiTypographyP>
 
             <!-- Estimated time -->
-            <UiTypographyP class="text-xs text-accent-500 mb-4">
+            <UiTypographyP class="mb-4 text-xs text-content-muted">
               <span class="inline-flex items-center gap-1">
                 <UiIcon name="clock" size="xs" />
                 {{ step.estimated_time }}
@@ -69,22 +69,24 @@
     </div>
 
     <!-- Optional Steps Enhancement (shown after required steps are complete) -->
-    <div v-if="!isLoading && canComplete" class="mt-8 p-6 bg-green-50 border border-green-200 rounded-xl">
-      <div class="text-center mb-6">
-        <div class="text-4xl mb-2">🎉</div>
-        <UiTypographyH3 class="text-green-700 mb-2">Ready to start selling!</UiTypographyH3>
-        <UiTypographyP class="text-green-600">You can also complete these optional steps to enhance your seller profile:</UiTypographyP>
+    <div v-if="!isLoading && canComplete" class="mt-8 rounded-ui-lg border border-status-success/30 bg-status-success/10 p-6">
+      <div class="mb-6 text-center">
+        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-status-success/15 text-status-success">
+          <UiIcon name="circle-check" size="lg" />
+        </div>
+        <UiTypographyH3 class="mb-2 text-status-success">Ready to start selling!</UiTypographyH3>
+        <UiTypographyP class="text-sm text-content-muted">You can also complete these optional steps to enhance your seller profile:</UiTypographyP>
       </div>
 
-      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
+      <div class="mb-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <!-- Dynamic optional step cards -->
         <div
           v-for="step in optionalSteps"
           :key="step.id"
-          class="p-4 bg-white rounded-lg border border-green-200"
+          class="rounded-ui border border-ui-border bg-surface p-4"
         >
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <UiTypographyH3 class="text-accent-700">{{ step.name }}</UiTypographyH3>
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <UiTypographyH3 class="text-content">{{ step.name }}</UiTypographyH3>
             <UiBadge
               v-if="step.id === 'kyc_verification'"
               :severity="getKycBadgeSeverity(step)"
@@ -92,25 +94,25 @@
             >
               {{ getKycBadgeLabel(step) }}
             </UiBadge>
-            <UiIcon v-else-if="step.completed" name="circle-check" size="md" class="text-green-600" />
-            <span v-else class="bg-accent-400 w-5 h-5 rounded-full"></span>
+            <UiIcon v-else-if="step.completed" name="circle-check" size="md" class="text-status-success" />
+            <span v-else class="h-5 w-5 rounded-full border border-ui-border-strong bg-surface-muted"></span>
           </div>
 
           <!-- Benefit description -->
-          <UiTypographyP class="text-sm text-accent-600 mb-2 h-[3lh]">{{ step.benefit }}</UiTypographyP>
+          <UiTypographyP class="mb-2 h-[3lh] text-sm text-content-muted">{{ step.benefit }}</UiTypographyP>
 
           <!-- Rejection reason for rejected KYC -->
           <p
             v-if="step.id === 'kyc_verification' && getKycStepStatus(step) === 'rejected' && (step.rejection_reason || kycRejectionReason)"
-            class="mb-3 rounded-md border border-status-danger/30 bg-status-danger/10 p-2 text-xs text-status-danger"
+            class="mb-3 rounded-ui-sm border border-status-danger/30 bg-status-danger/10 p-2 text-xs text-status-danger"
           >
             Rejected: {{ step.rejection_reason || kycRejectionReason }}
           </p>
 
           <!-- Estimated time -->
-          <UiTypographyP class="text-xs text-accent-500 mb-3">
+          <UiTypographyP class="mb-3 text-xs text-content-muted">
             <span class="inline-flex items-center gap-1">
-              <UiIcon name="clock" size="xs" class="text-secondary" />
+              <UiIcon name="clock" size="xs" class="text-content-muted" />
               {{ step.estimated_time }}
             </span>
           </UiTypographyP>
@@ -150,17 +152,17 @@
 
       <!-- Complete Onboarding Button -->
       <div class="text-center">
-        <UiButton variant="primary" :loading="isCompletingOnboarding" loading-text="Completing..." class="w-full max-w-md mx-auto" @click="completeOnboarding">
+        <UiButton variant="primary" :loading="isCompletingOnboarding" loading-text="Completing..." class="mx-auto w-full max-w-md" @click="completeOnboarding">
           Complete Onboarding &amp; Start Selling
         </UiButton>
       </div>
     </div>
 
     <!-- Missing Requirements -->
-    <div v-else-if="!isLoading && missingRequiredSteps.length > 0" class="mt-8 p-4 border border-accent-200  rounded-lg">
-      <UiTypographyH3 class="text-secondary">Complete These Required Steps:</UiTypographyH3>
-      <ul class="list-disc pl-5 mt-2">
-        <li v-for="requirement in missingRequiredSteps" :key="requirement" class="text-secondary">
+    <div v-else-if="!isLoading && missingRequiredSteps.length > 0" class="mt-8 rounded-ui border border-ui-border bg-surface p-5">
+      <UiTypographyH3>Complete These Required Steps:</UiTypographyH3>
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-content-muted">
+        <li v-for="requirement in missingRequiredSteps" :key="requirement">
           {{ formatRequirement(requirement) }}
         </li>
       </ul>
