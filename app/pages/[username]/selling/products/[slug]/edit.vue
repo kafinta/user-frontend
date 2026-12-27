@@ -133,6 +133,77 @@
           </UiButton>
         </div>
       </form>
+
+      <!-- Promotional Discount Section -->
+      <section v-if="product" aria-label="Promotional discount" class="w-full rounded-ui border border-ui-border bg-surface p-5 sm:p-6">
+        <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <UiTypographyH3>Promotional Discount</UiTypographyH3>
+            <p class="mt-1 text-sm text-content-muted">
+              Apply a percentage or fixed amount discount to run a sale on this listing.
+            </p>
+          </div>
+          <UiBadge v-if="currentDiscountState.hasActiveDiscount" severity="danger" size="normal">
+            On Sale
+          </UiBadge>
+        </div>
+
+        <p v-if="discountError" role="alert" class="mb-4 rounded-ui border border-status-danger/30 bg-status-danger/10 p-3 text-sm text-status-danger">
+          {{ discountError }}
+        </p>
+
+        <form class="space-y-4" @submit.prevent="applyProductDiscount">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <FormSelect
+              label="Discount Type"
+              v-model:selectedOption="discountForm.type"
+              :options="[
+                { value: 'percent', label: 'Percentage (%)' },
+                { value: 'fixed', label: 'Fixed Amount (₦)' }
+              ]"
+            />
+            <FormInput
+              :label="discountForm.type === 'percent' ? 'Discount Percentage (%)' : 'Discount Amount (₦)'"
+              type="number"
+              step="0.01"
+              min="0"
+              :inputValue="discountForm.value"
+              @update:inputValue="discountForm.value = String($event)"
+            />
+          </div>
+
+          <div v-if="discountPreviewPrice !== null" class="rounded-ui border border-ui-border bg-surface-muted px-4 py-3 text-sm">
+            <span class="text-content-muted">Preview sale price: </span>
+            <span class="font-semibold text-brand">₦{{ formatPrice(discountPreviewPrice) }}</span>
+            <span v-if="discountBasePrice > 0" class="ml-2 text-xs text-content-muted line-through">
+              ₦{{ formatPrice(discountBasePrice) }}
+            </span>
+          </div>
+
+          <div class="flex flex-wrap justify-end gap-3">
+            <UiButton
+              v-if="currentDiscountState.hasActiveDiscount"
+              type="button"
+              variant="danger"
+              size="sm"
+              :loading="isSavingDiscount"
+              loading-text="Removing..."
+              @click="clearProductDiscount"
+            >
+              Remove Discount
+            </UiButton>
+            <UiButton
+              type="submit"
+              variant="secondary"
+              size="sm"
+              :loading="isSavingDiscount"
+              loading-text="Applying..."
+            >
+              {{ currentDiscountState.hasActiveDiscount ? 'Update Discount' : 'Apply Discount' }}
+            </UiButton>
+          </div>
+        </form>
+      </section>
     </div>
   </LayoutsDashboard>
 </template>
@@ -150,6 +221,11 @@ import { useAppToast } from '~/utils/toastify'
 import UiStepper from '~/components/Ui/Stepper.vue'
 import UiButton from '~/components/Ui/Button.vue'
 import FormMultiSelect from '~/components/Form/MultiSelect.vue'
+import {
+  computeDiscountedPrice,
+  extractProductDiscount,
+  validateDiscountInput
+} from '~/utils/discounts'
 
 definePageMeta({
   middleware: ['auth'],
@@ -168,7 +244,7 @@ useHead({
 const router = useRouter()
 const route = useRoute()
 const filtersStore = useFiltersStore()
-const { getProductBySlug, updateBasicInfo } = useProductsApi()
+const { getProductBySlug, updateBasicInfo, updateDiscount, removeDiscount } = useProductsApi()
 const toast = useAppToast()
 
 // Get product slug from route params
@@ -188,6 +264,90 @@ const fieldError = (key) => {
   return value || false
 }
 const attributeSchema = ref(null)
+const isSavingDiscount = ref(false)
+const discountError = ref('')
+const discountForm = reactive({
+  type: 'percent',
+  value: ''
+})
+
+const currentDiscountState = computed(() => extractProductDiscount(product.value))
+const discountBasePrice = computed(() => {
+  const edited = Number(formData.price)
+  if (Number.isFinite(edited) && edited > 0) return edited
+  return currentDiscountState.value.basePrice
+})
+const discountPreviewPrice = computed(() => {
+  const val = Number(discountForm.value)
+  if (!Number.isFinite(val) || val <= 0 || discountBasePrice.value <= 0) return null
+  return computeDiscountedPrice(discountBasePrice.value, discountForm.type, val)
+})
+
+function formatPrice(value) {
+  return new Intl.NumberFormat('en-NG').format(Number(value) || 0)
+}
+
+function syncDiscountForm(prod) {
+  const state = extractProductDiscount(prod)
+  discountForm.type = state.type
+  discountForm.value = state.value !== null && state.value > 0 ? String(state.value) : ''
+}
+
+async function applyProductDiscount() {
+  if (!product.value?.id || isSavingDiscount.value) return
+  discountError.value = ''
+
+  const numericValue = Number(discountForm.value)
+  const validationMessage = validateDiscountInput(
+    discountForm.type,
+    numericValue,
+    discountBasePrice.value
+  )
+  if (validationMessage) {
+    discountError.value = validationMessage
+    return
+  }
+
+  isSavingDiscount.value = true
+  try {
+    await updateDiscount(product.value.id, {
+      discount_type: discountForm.type,
+      discount_value: numericValue
+    })
+    toast.success('Discount updated')
+    const refreshed = await getProductBySlug(productSlug.value, true)
+    if (refreshed?.status === 'success' && refreshed.data) {
+      product.value = refreshed.data
+      formData.price = product.value.price || ''
+      syncDiscountForm(product.value)
+    }
+  } catch (err) {
+    discountError.value = err?.data?.message || err?.message || 'Unable to apply discount.'
+  } finally {
+    isSavingDiscount.value = false
+  }
+}
+
+async function clearProductDiscount() {
+  if (!product.value?.id || isSavingDiscount.value) return
+  discountError.value = ''
+  isSavingDiscount.value = true
+  try {
+    await removeDiscount(product.value.id)
+    toast.success('Discount removed')
+    discountForm.value = ''
+    const refreshed = await getProductBySlug(productSlug.value, true)
+    if (refreshed?.status === 'success' && refreshed.data) {
+      product.value = refreshed.data
+      formData.price = product.value.price || ''
+      syncDiscountForm(product.value)
+    }
+  } catch (err) {
+    discountError.value = err?.data?.message || err?.message || 'Unable to remove discount.'
+  } finally {
+    isSavingDiscount.value = false
+  }
+}
 
 // Form data
 const formData = reactive({
@@ -251,6 +411,7 @@ const loadProduct = async () => {
       formData.category_id = product.value.category?.id || null
       formData.location_ids = (product.value.locations || []).map(location => location.id)
       formData.subcategory_id = product.value.subcategory?.id || null
+      syncDiscountForm(product.value)
 
       // Fetch category subcategories when they are not yet in the store.
       const subcatInOptions = filtersStore.subcategories.some(

@@ -139,6 +139,13 @@
                   <UiBadge :severity="productStatusSeverity(product.status)" size="small">
                     {{ productStatusLabel(product.status) }}
                   </UiBadge>
+                  <UiBadge
+                    v-if="product.has_active_discount || (product.previous_price && Number(product.previous_price) > Number(product.price))"
+                    severity="danger"
+                    size="small"
+                  >
+                    Sale
+                  </UiBadge>
                   <UiBadge v-if="product.manage_stock" severity="secondary" size="small">
                     Stock: {{ product.stock_quantity }}
                   </UiBadge>

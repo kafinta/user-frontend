@@ -1,6 +1,6 @@
 import { ref } from 'vue'
-import { useCustomFetch } from '@/composables/useCustomFetch'
-import { useAppToast } from '~/utils/toastify'
+import { useCustomFetch } from './useCustomFetch'
+import { useAppToast } from '../utils/toastify'
 
 // Singleton instance so multiple callers share state (products page + filter sidebar)
 let productsApiSingleton: any = null
@@ -294,6 +294,50 @@ export function useProductsApi() {
   }
 
   /**
+   * Set or update a product discount (percent or fixed)
+   */
+  async function updateDiscount(
+    productId: number | string,
+    payload: { discount_type: 'percent' | 'fixed'; discount_value: number }
+  ): Promise<any> {
+    isLoading.value = true
+    error.value = null
+    try {
+      const response: any = await useCustomFetch<any>(`/api/products/${productId}/discount`, {
+        method: 'PUT',
+        body: payload
+      })
+      invalidateProductCache(undefined, String(productId))
+      return response
+    } catch (err: any) {
+      error.value = err?.data?.message || err?.message || 'Unable to update product discount.'
+      throw err
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  /**
+   * Remove an active product discount
+   */
+  async function removeDiscount(productId: number | string): Promise<any> {
+    isLoading.value = true
+    error.value = null
+    try {
+      const response: any = await useCustomFetch<any>(`/api/products/${productId}/discount`, {
+        method: 'DELETE'
+      })
+      invalidateProductCache(undefined, String(productId))
+      return response
+    } catch (err: any) {
+      error.value = err?.data?.message || err?.message || 'Unable to remove product discount.'
+      throw err
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  /**
    * Get single product by ID (with caching)
    * @param {number} productId
    * @param {boolean} forceRefresh - Force fetch from API, bypassing cache
@@ -449,6 +493,9 @@ export function useProductsApi() {
     publishProduct,
     updateStatus,
     bulkUpdateStatus,
+    // Discounts
+    updateDiscount,
+    removeDiscount,
     // Carousel
     fetchCarouselProducts,
     // Cache management
